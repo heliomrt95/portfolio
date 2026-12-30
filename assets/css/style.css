@@ -60,7 +60,6 @@ html.no-scroll body {
   display: none;
   cursor: pointer;
   transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  color: var(--text-color);
   padding: 0.8rem;
   border-radius: 50%;
   z-index: 1001;
@@ -79,7 +78,6 @@ html.no-scroll body {
 
 .logo {
   font-size: 3rem;
-  color: var(--text-color);
   font-weight: 800;
   cursor: pointer;
   transition: 0.3s ease-in-out;
@@ -183,7 +181,6 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15rem;
 }
 
 .home-content {
@@ -267,7 +264,6 @@ section {
   background: transparent;
   border: 2px solid var(--main-color);
   border-radius: 50%;
-  color: var(--main-color);
   margin: 3rem 0.5rem;
   transition: 0.3s ease-in-out;
   animation: verticalMove 2s infinite; /* Animation ajoutée */
@@ -340,8 +336,6 @@ section {
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  background: var(--second-bg-color);
-  padding: 5rem 10%;
 }
 
 .about-content h2{
@@ -371,7 +365,6 @@ section {
   max-width: 1200px;
   margin: 3rem auto 0;
   padding: 2rem 0;
-  overflow: hidden;
 }
 
 .timeline::before {
@@ -424,7 +417,6 @@ section {
 }
 
 .timeline-content {
-  background: rgba(255, 255, 255, 0.05);
   padding: 1.5rem;
   border-radius: 15px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -439,8 +431,6 @@ section {
 
 .timeline-year {
   display: inline-block;
-  font-size: 1.2rem;
-  color: var(--secondary-color);
   font-weight: 600;
   margin-bottom: 0.5rem;
 }
@@ -452,8 +442,6 @@ section {
 }
 
 .timeline-content p {
-  font-size: 1.3rem;
-  color: rgba(255, 255, 255, 0.7);
   margin: 0;
 }
 
@@ -752,13 +740,10 @@ section {
   left: 50%;
   transform: translate(-50%, -50%) scale(0.8); /* Position initiale avec réduction */
   background-color: var(--bg-color);
-  padding: 2rem;
-  border-radius: 1.5rem;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
   z-index: 1000; /* Place au-dessus du fond flou */
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
   opacity: 0; /* Initialement invisible */
   pointer-events: none; /* Désactive les interactions */
   transition: all 0.3s ease-in-out; /* Animation fluide */
@@ -790,15 +775,10 @@ section {
 }
 
 #contact-form {
-  margin-top: 2rem;
-  padding: 2rem;
-  border: 2px solid var(--main-color);
-  border-radius: 1.5rem;
   background-color: var(--bg-color);
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
 }
 
 #contact-form input,
@@ -808,7 +788,6 @@ section {
   border: 2px solid rgba(255, 255, 255, 0.75);
   border-radius: 1rem;
   background-color: rgba(0, 0, 0, 0.15);
-  color: var(--text-color);
   font-size: 1.6rem;
   outline: none;
   transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
@@ -839,7 +818,6 @@ section {
 #contact-form button {
   padding: 1rem 2rem;
   border: none;
-  border-radius: 1rem;
   background-color: var(--main-color);
   color: var(--text-color);
   font-size: 1.6rem;

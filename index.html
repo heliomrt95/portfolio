@@ -20,11 +20,29 @@
   <meta property="og:title" content="Helio Martone — Développeur Web" />
   <meta property="og:description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
   <meta property="og:url" content="https://heliomrt95.github.io/portfolio/" />
-  <meta property="og:image" content="https://heliomrt95.github.io/portfolio/assets/img/image2.webp" />
+  <meta property="og:image" content="https://heliomrt95.github.io/portfolio/assets/img/partage.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Helio Martone, développeur web en alternance chez SIPify" />
+  <meta property="og:locale" content="fr_FR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Helio Martone — Développeur Web" />
   <meta name="twitter:description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
-  <meta name="twitter:image" content="https://heliomrt95.github.io/portfolio/assets/img/image2.webp" />
+  <meta name="twitter:image" content="https://heliomrt95.github.io/portfolio/assets/img/partage.jpg" />
+
+  <!-- Données structurées pour Google -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Helio Martone",
+    "jobTitle": "Développeur web",
+    "url": "https://heliomrt95.github.io/portfolio/",
+    "image": "https://heliomrt95.github.io/portfolio/assets/img/image2.webp",
+    "worksFor": { "@type": "Organization", "name": "SIPify", "url": "https://sipify.fr/" },
+    "sameAs": ["https://www.linkedin.com/in/helio-martone-1141b3384/", "https://github.com/heliomrt95"]
+  }
+  </script>
 
   <!-- Chargés en priorité : la photo, les polices et les icônes de l'accueil -->
   <link rel="preload" href="assets/img/image2.webp" as="image" fetchpriority="high" />
@@ -770,7 +788,10 @@
 
   <script src="js/vendor/emailjs-4.4.1.min.js" defer></script>
   <script src="js/script.js" defer></script>
+  <!-- carousel.js en premier : il duplique les cartes, que gallery.js et video.js rendent cliquables -->
   <script src="js/carousel.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+  <script src="js/video.js" defer></script>
 </body>
 
 </html>

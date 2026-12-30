@@ -29,7 +29,6 @@
     rgba(127, 155, 160, 1) 100%
   );
   /* Décalage pour le scroll vers cette section */
-  scroll-margin-top: -15rem;
 }
 
 /* Section Création Numérique - Part du gris-vert vers clair (raccord footer) */
@@ -45,7 +44,6 @@
 /* ========== HEADER DE SECTION ========== */
 .carousel-section__header {
   text-align: center;
-  margin-bottom: 6rem;
   opacity: 1;
   position: relative;
   z-index: 1;
@@ -54,7 +52,6 @@
 /* Titre "Projets" - BEAUCOUP plus d'espace en dessous */
 .carousel-section .heading {
   margin-top: 0;
-  margin-bottom: 6rem;
   position: relative;
   z-index: 1;
   font-size: 7rem;
@@ -98,7 +95,6 @@
   transform-style: preserve-3d;
   /* Transition fluide pour la rotation */
   transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  margin-top: 2rem;
 }
 
 /* ========== CARTE CARROUSEL ========== */
@@ -207,14 +203,12 @@
 
 /* ========== CONTENU DE LA CARTE ========== */
 .carousel-card__content {
-  padding: 2.5rem;
   padding-bottom: 3rem;
   /* Flexbox : prend l'espace restant et répartit */
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--second-bg-color);
   border-radius: 0 0 2.5rem 2.5rem;
   /* Préserver le contexte 3D pour le bouton */
   transform-style: preserve-3d;
@@ -224,7 +218,6 @@
   font-size: 2.2rem;
   font-weight: 700;
   color: var(--text-color);
-  margin-bottom: 1rem;
   transition: color 0.3s ease;
   /* Empêcher le débordement */
   flex-shrink: 0;
@@ -236,9 +229,6 @@
 
 .carousel-card__description {
   font-size: 1.4rem;
-  line-height: 1.6;
-  color: #2d3035;
-  margin-bottom: 1.5rem;
   /* Prend l'espace disponible */
   flex: 1;
   /* Pas de clamp - laisser le texte respirer */
@@ -291,7 +281,6 @@
   align-items: center;
   justify-content: center;
   gap: 2rem;
-  margin-top: 1.5rem;
 }
 
 /* Boutons précédent / suivant */
@@ -728,10 +717,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.3rem 0.6rem;
   background: rgba(0, 0, 0, 0.08);
   border-radius: 1.5rem;
-  font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-color);
   white-space: nowrap;
