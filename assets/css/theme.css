@@ -81,6 +81,30 @@ body::after {
   padding: 14rem 10%;
 }
 
+/* ========== EN-TÊTE ========== */
+/* Texte foncé : lisible sur le bleu clair de l'en-tête (le blanc ne l'était pas) */
+.logo {
+  color: var(--ink);
+}
+
+#menu-icon {
+  align-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  line-height: 1;
+}
+
+@media (min-width: 1286px) {
+  .navbar a {
+    color: var(--ink);
+  }
+
+  .navbar a:hover {
+    color: var(--secondary-color);
+  }
+}
+
 /* ========== ACCUEIL ========== */
 .home-content h1,
 .about-content h2,
@@ -89,7 +113,7 @@ body::after {
 }
 
 .home-content h1 span,
-.home-content h3 span,
+.home-content h2 span,
 .about-content h2 span,
 .heading span {
   text-shadow: none;
@@ -346,12 +370,113 @@ body::after {
   color: var(--ink);
 }
 
+/* Bloc méthode : foncé et pleine largeur, pour passer avant les outils */
+.method {
+  grid-column: 1 / -1;
+  position: relative;
+  padding: 4rem 3.5rem 3.5rem;
+  border-radius: 3rem;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(127, 155, 160, 0.45), transparent 70%),
+    linear-gradient(150deg, #2d3035, #434b5a);
+  box-shadow: var(--lift);
+  color: #fff;
+}
+
+.method header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 3rem;
+}
+
+.method h3 {
+  font-size: 3.6rem;
+  line-height: 1.1;
+}
+
+.method header p {
+  font-size: 1.7rem;
+  line-height: 1.65;
+  color: #e6ecf3;
+}
+
+.method-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: 4rem;
+  list-style: none;
+}
+
+/* Le fil qui relie les étapes */
+.method-steps::before {
+  content: "";
+  position: absolute;
+  top: 2.6rem;
+  left: 2.6rem;
+  right: calc(20% - 4rem);
+  height: 2px;
+  background: linear-gradient(90deg, var(--bg-color), var(--second-bg-color));
+  opacity: 0.55;
+}
+
+.method-steps i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  background: var(--bg-color);
+  color: var(--ink);
+  font-size: 2.6rem;
+  box-shadow: 0 0 0 6px rgba(190, 206, 222, 0.14);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.method-steps li:hover i {
+  transform: scale(1.1);
+}
+
+.method-steps h4 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+.method-steps p,
+.method-note {
+  font-size: 1.4rem;
+  line-height: 1.55;
+  color: #cfd9e4;
+}
+
+.method-note {
+  margin-top: 3rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.tools-label {
+  margin-bottom: -1.2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .tools {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.2rem;
   list-style: none;
+}
+
+.tools--base {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .tools--rows {
@@ -571,6 +696,21 @@ body::after {
   background: linear-gradient(165deg, #d3deea, var(--bg-color));
   color: var(--ink);
   visibility: hidden;
+  /* Défile à l'intérieur quand l'écran est trop bas (téléphone à l'horizontale) */
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+#contact-form textarea,
+#contact-form .form-buttons {
+  flex-shrink: 0;
+}
+
+/* Champ piège anti-robots, hors de l'écran */
+.form-trap {
+  position: absolute;
+  left: -9999px;
 }
 
 #contact-form.show {
@@ -681,11 +821,80 @@ button:focus-visible,
   .about-content h2 {
     font-size: 6rem;
   }
+
+  #menu-icon {
+    display: flex;
+  }
+}
+
+/* Petits ordinateurs et tablettes couchées : texte et photo côte à côte */
+@media (min-width: 900px) and (max-width: 1285px) {
+  .home {
+    flex-direction: row;
+    gap: 6rem;
+    padding: 12rem 7% 6rem;
+  }
+
+  .home-content {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .home-img img {
+    width: 33vw;
+    height: 33vw;
+  }
+}
+
+@media (max-width: 899px) {
+  .home {
+    padding-top: 13rem;
+  }
+
+  .home-img img {
+    width: min(56vw, 46vh);
+    height: min(56vw, 46vh);
+  }
 }
 
 @media (max-width: 1000px) {
   .stack {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .method header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* Les étapes s'empilent, reliées par un fil vertical */
+  .method-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+
+  .method-steps::before {
+    top: 2.6rem;
+    bottom: 6rem;
+    left: calc(2.6rem - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--bg-color), var(--second-bg-color));
+  }
+
+  .method-steps li {
+    display: grid;
+    grid-template-columns: 5.2rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .method-steps i {
+    grid-row: 1 / span 2;
+  }
+
+  .method-steps h4 {
+    margin: 0 0 0.2rem;
   }
 }
 
@@ -717,9 +926,23 @@ button:focus-visible,
     padding: 6rem 5%;
   }
 
-  .stack-group {
+  .stack-group,
+  .method {
     padding: 2.4rem 2rem;
     border-radius: 2.4rem;
+  }
+
+  .method h3 {
+    font-size: 3rem;
+  }
+
+  .method header p {
+    font-size: 1.6rem;
+  }
+
+  .home-img img {
+    width: min(64vw, 46vh);
+    height: min(64vw, 46vh);
   }
 
   .tools {

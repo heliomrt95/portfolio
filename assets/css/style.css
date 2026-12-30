@@ -43,7 +43,7 @@ html.no-scroll body {
   top: 0;
   left: 0;
   padding: 2rem 15%;
-  background: rgba(83, 114, 122, 0.3);
+  background: rgba(176, 196, 210, 0.82);
   backdrop-filter: blur(10px);
   display: flex;
   justify-content: space-between;
@@ -73,13 +73,9 @@ html.no-scroll body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-#menu-icon.bx-x {
+#menu-icon.is-open {
   transform: rotate(180deg);
-}
-
-/* Overlay du menu mobile - caché car menu fullscreen */
-#menu-overlay {
-  display: none;
+  color: #fff;
 }
 
 .logo {
@@ -96,10 +92,10 @@ html.no-scroll body {
 
 .logo span,
 .home-content h1 span,
-.home-content h3 span,
+.home-content h2 span,
 .about-content h2 span,
 .heading span {
-  background: linear-gradient(90deg, #798aa3, #2d3035, #798aa3);
+  background: linear-gradient(90deg, #4f5f7a, #2d3035, #4f5f7a);
   background-size: 250% 100%; /* Étend la taille pour un défilement fluide */
   background-clip: text;
   -webkit-background-clip: text; /* Nécessaire pour les navigateurs Webkit */
@@ -209,7 +205,7 @@ section {
   line-height: 1;
 }
 
-.home-content h3 {
+.home-content h2 {
   margin: 1rem 0;
   font-size: 3rem;
 
@@ -302,8 +298,6 @@ section {
   transform: scale(1.2) translateY(-5px); /* Effet supplémentaire au survol */
   box-shadow: 0 0 25px var(--main-color);
 }
-
-
 
 .btn-group {
   display: flex;
@@ -677,22 +671,6 @@ section {
   transform: translateX(0);
 }
 
-.scroll-reveal.fade-in {
-  opacity: 0;
-}
-
-.scroll-reveal.fade-in.revealed {
-  opacity: 1;
-}
-
-.scroll-reveal.scale-in {
-  transform: scale(0.9);
-}
-
-.scroll-reveal.scale-in.revealed {
-  transform: scale(1);
-}
-
 @keyframes slideDown {
   0% {
     transform: translateY(-100%);
@@ -725,23 +703,20 @@ section {
 }
 
 .contact-btn {
-  background: linear-gradient(90deg, #798aa3, #2d3035, #798aa3);
-  background-size: 300% 100%; /* Étend la taille pour un défilement fluide */
-  background-clip: text;
-  -webkit-background-clip: text; /* Nécessaire pour les navigateurs Webkit */
-  color: transparent; 
-  animation: gradientScroll 4s linear infinite alternate; /* Animation fluide avec effet boomerang */
-  border: 2px solid var(--text-color); 
+  background: transparent;
+  color: #2d3035;
+  border: 2px solid #2d3035;
   padding: 1rem 2rem;
   font-size: 1.8rem;
   border-radius: 3rem;
   cursor: pointer;
   transition: 0.3s ease-in-out;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .contact-btn:hover {
   transform: scale(1.05); /* Effet de zoom au survol */
+  background: #2d3035;
   color: var(--text-color);
 }
 
@@ -994,7 +969,7 @@ footer {
       180deg,
       rgba(45, 48, 53, 0.98) 0%,
       rgba(83, 114, 122, 0.95) 50%,
-      rgba(121, 138, 163, 0.98) 100%
+      rgba(91, 107, 131, 0.98) 100%
     );
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -1103,7 +1078,7 @@ footer {
   .home h1 {
     font-size: 6rem;
   }
-  .home h3 {
+  .home h2 {
     font-size: 3rem;
   }
 
@@ -1153,7 +1128,7 @@ footer {
     font-size: 5rem;
   }
 
-  .home-content h3 {
+  .home-content h2 {
     font-size: 2.5rem;
   }
 

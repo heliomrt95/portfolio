@@ -1,100 +1,62 @@
 document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('contact-form');
   const overlay = document.getElementById('form-overlay');
-  const showFormBtn = document.getElementById('show-form-btn');
-  const contactBtn = document.getElementById('contact-btn');
-  const mobileContactBtn = document.getElementById('mobile-contact-btn');
-  const cancelFormBtn = document.getElementById('cancel-form-btn');
-  const menuIcon = document.querySelector('#menu-icon');
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = form.querySelector('[type="submit"]');
+  const menuBtn = document.getElementById('menu-icon');
   const navbar = document.querySelector('.navbar');
-  const menuOverlay = document.querySelector('#menu-overlay');
-  const navbarLinks = document.querySelectorAll('.navbar a:not(.navbar-contact-btn)'); // Sélectionne tous les liens de la navbar sauf le bouton contact
+  const pageParts = document.querySelectorAll('.header, main, .footer');
 
-  let scrollPosition = 0; // Variable pour sauvegarder la position de la page
+  // ========== BLOCAGE DU SCROLL ==========
+  let scrollPosition = 0;
 
-  // Fonction pour désactiver le scroll
   function disableScroll() {
-    scrollPosition = window.scrollY; // Sauvegarde la position actuelle
+    scrollPosition = window.scrollY;
     document.body.style.position = 'fixed';
     document.body.style.top = `-${scrollPosition}px`;
     document.body.style.width = '100%';
   }
 
-  // Fonction pour réactiver le scroll
-  function enableScroll() {
+  function enableScroll(restore = true) {
     document.body.style.position = '';
     document.body.style.top = '';
     document.body.style.width = '';
-    window.scrollTo({ top: scrollPosition, behavior: 'instant' }); // Restaure la position sans animation
+    if (restore) window.scrollTo({ top: scrollPosition, behavior: 'instant' });
   }
 
-  // Fonction pour afficher le formulaire
-  function showForm() {
-    // Forcer le recalcul des styles avant d'ajouter la classe
-    overlay.style.display = 'block'; // Assurez-vous que l'élément est visible
-    void overlay.offsetHeight; // Déclenche un recalcul des styles
+  // ========== OUVERTURE DU FORMULAIRE ==========
+  let formOpener = null;
+  let closeTimer = null;
+
+  function showForm(e) {
+    e.preventDefault();
+    if (navbar.classList.contains('active')) hideMenu();
+    formOpener = e.currentTarget;
+    overlay.style.display = 'block';
+    void overlay.offsetHeight; // Recalcul des styles, pour que la transition se joue
     form.classList.add('show');
-    overlay.classList.add('show'); // Ajoute la classe pour afficher le fond flou
+    overlay.classList.add('show');
     setStatus('');
-    disableScroll(); // Désactive le scroll
+    disableScroll();
+    pageParts.forEach(part => { part.inert = true; }); // Le clavier reste dans le formulaire
     form.elements.name.focus({ preventScroll: true });
   }
 
-  // Fonction pour masquer le formulaire
   function hideForm() {
+    clearTimeout(closeTimer);
     form.classList.remove('show');
-    overlay.classList.remove('show'); // Retire la classe pour masquer le fond flou
-    enableScroll(); // Réactive le scroll
+    overlay.classList.remove('show');
+    pageParts.forEach(part => { part.inert = false; });
+    enableScroll();
+    if (formOpener) formOpener.focus({ preventScroll: true });
   }
 
-  // Affiche le formulaire au clic sur "M'écrire"
-  showFormBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    showForm();
-  });
-
-  // Affiche le formulaire au clic sur "Me Contacter"
-if (contactBtn) {
-  contactBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    showForm();
-  });
-}
-
-// Affiche le formulaire au clic sur "Me Contacter" (mobile)
-if (mobileContactBtn) {
-  mobileContactBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    hideMenu(); // Ferme d'abord le menu
-    setTimeout(() => {
-      showForm(); // Puis affiche le formulaire après une petite pause
-    }, 300);
-  });
-}
-
-// Affiche le formulaire au clic sur "Me Contacter" (section projets)
-const carouselContactBtn = document.getElementById('carousel-contact-btn');
-if (carouselContactBtn) {
-  carouselContactBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    showForm();
-  });
-}
-
-  // Masque le formulaire au clic sur "Annuler"
-  cancelFormBtn.addEventListener('click', function () {
-    hideForm();
-  });
-
-  // Masque le formulaire si on clique sur le fond flou
-  overlay.addEventListener('click', function () {
-    hideForm();
-  });
+  document.querySelectorAll('#show-form-btn, #contact-btn, #mobile-contact-btn, #carousel-contact-btn')
+    .forEach(btn => btn.addEventListener('click', showForm));
+  document.getElementById('cancel-form-btn').addEventListener('click', hideForm);
+  overlay.addEventListener('click', hideForm);
 
   // ========== ENVOI DU FORMULAIRE ==========
-  const formStatus = document.getElementById('form-status');
-  const submitBtn = form.querySelector('[type="submit"]');
-
   function setStatus(text, type) {
     formStatus.textContent = text;
     formStatus.dataset.type = type || '';
@@ -112,21 +74,28 @@ if (carouselContactBtn) {
     formStatus.appendChild(link);
   }
 
+  function showSuccess() {
+    form.reset();
+    setStatus('Merci, votre message est bien envoyé !', 'success');
+    closeTimer = setTimeout(hideForm, 2500);
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+
+    // Champ piège rempli : c'est un robot, on fait comme si tout allait bien sans rien envoyer
+    if (form.elements.website.value) {
+      showSuccess();
+      return;
+    }
+
     submitBtn.disabled = true;
     setStatus('Envoi en cours…');
 
     // emailjs peut manquer si le CDN est bloqué
     Promise.resolve()
       .then(() => emailjs.sendForm('service_jb956ot', 'template_clhib1b', form))
-      .then(function () {
-        form.reset();
-        setStatus('Merci, votre message est bien envoyé !', 'success');
-        setTimeout(function () {
-          if (form.classList.contains('show')) hideForm();
-        }, 2500);
-      })
+      .then(showSuccess)
       .catch(function (error) {
         console.error('EmailJS :', error);
         showMailFallback();
@@ -142,7 +111,6 @@ if (carouselContactBtn) {
     const hadBirthday = today.getMonth() > 2 || (today.getMonth() === 2 && today.getDate() >= 26);
     return today.getFullYear() - 2007 - (hadBirthday ? 0 : 1);
   }
-  window.getAge = getAge;
   document.getElementById('age').textContent = getAge(new Date());
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -155,69 +123,45 @@ if (carouselContactBtn) {
     });
   });
 
-  // Fonction pour afficher le menu
+  // ========== MENU MOBILE ==========
+  function setMenu(open) {
+    navbar.classList.toggle('active', open);
+    menuBtn.classList.toggle('is-open', open);
+    menuBtn.firstElementChild.className = open ? 'bx bx-x' : 'bx bx-menu';
+    menuBtn.setAttribute('aria-expanded', open);
+    menuBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  }
+
   function showMenu() {
-    menuIcon.classList.add('bx-x'); // Change l'icône en croix
-    navbar.classList.add('active'); // Affiche la navbar
-    if (menuOverlay) {
-      menuOverlay.classList.add('active'); // Affiche l'overlay
-    }
-    disableScroll(); // Désactive le scroll
+    setMenu(true);
+    disableScroll();
   }
 
-  // Fonction pour masquer le menu
-  function hideMenu() {
-    menuIcon.classList.remove('bx-x'); // Restaure l'icône du menu
-    navbar.classList.remove('active'); // Masque la navbar
-    if (menuOverlay) {
-      menuOverlay.classList.remove('active'); // Masque l'overlay
-    }
-    enableScroll(); // Réactive le scroll
+  function hideMenu(restoreScroll = true) {
+    setMenu(false);
+    enableScroll(restoreScroll);
   }
 
-  // Gestion du clic sur le menu hamburger
-  menuIcon.addEventListener('click', function () {
-    if (navbar.classList.contains('active')) {
-      hideMenu();
-    } else {
-      showMenu();
-    }
+  menuBtn.addEventListener('click', function () {
+    if (navbar.classList.contains('active')) hideMenu();
+    else showMenu();
   });
 
-  // Gestion du clic sur un lien de la navbar
-  navbarLinks.forEach(link => {
+  // Un lien du menu ferme le menu, puis défile jusqu'à la section
+  navbar.querySelectorAll('a:not(.navbar-contact-btn)').forEach(link => {
     link.addEventListener('click', function (e) {
-      e.preventDefault(); // Empêche le scroll immédiat
-      const targetId = this.getAttribute('href'); // Récupère l'ancre (ex: #about)
-      const targetElement = document.querySelector(targetId);
-      
-      // Ferme le menu sans restaurer la position (on va scroller vers une nouvelle section)
-      menuIcon.classList.remove('bx-x');
-      navbar.classList.remove('active');
-      if (menuOverlay) {
-        menuOverlay.classList.remove('active');
-      }
-      document.body.style.position = '';
-      document.body.style.top = '';
-      document.body.style.width = '';
-      
-      // Scroll vers la section
-      if (targetElement) {
-        targetElement.scrollIntoView({ behavior: 'smooth' });
-      }
+      e.preventDefault();
+      if (navbar.classList.contains('active')) hideMenu(false);
+      document.querySelector(this.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
-  // Gestion du clic sur l'overlay pour fermer le menu
-  if (menuOverlay) {
-    menuOverlay.addEventListener('click', hideMenu);
-  }
-
-  // Fermer le menu avec la touche Escape
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' && form.classList.contains('show')) hideForm();
-    if (e.key === 'Escape' && navbar.classList.contains('active')) {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (form.classList.contains('show')) hideForm();
+    else if (navbar.classList.contains('active')) {
       hideMenu();
+      menuBtn.focus();
     }
   });
 
