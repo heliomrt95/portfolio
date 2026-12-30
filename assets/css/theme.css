@@ -275,10 +275,9 @@ body::after {
   transition: none; /* waves.js les fait flotter à chaque image */
 }
 
-/* Une icône d'application a déjà son propre fond */
-.home-img .orbit__logo--app img {
-  padding: 0;
-  background: none;
+/* Un logo en hauteur a besoin de moins de marge pour paraître aussi grand */
+.home-img .orbit__logo--tall img {
+  padding: 14%;
 }
 
 @keyframes spin {
