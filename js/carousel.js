@@ -523,6 +523,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   carouselEntries.forEach(c => observer.observe(c.el));
 
+  // Un écran avant la section Création, on charge les images des galeries
+  const creativeSection = document.getElementById('creation-numerique');
+  if (creativeSection && !navigator.connection?.saveData) {
+    const warmUp = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      warmUp.disconnect();
+      GalleryManager.preload();
+    }, { rootMargin: '100% 0px' });
+    warmUp.observe(creativeSection);
+  }
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     // Ne pas interférer si une modal est ouverte ou un input est actif
@@ -1099,7 +1110,18 @@ const GalleryManager = (function() {
     bindEvents();
   }
   
-  return { init, openGallery, closeGallery };
+  /**
+   * Charge les images des galeries avant leur ouverture
+   */
+  function preload() {
+    [...photoImages, ...affichesImages].forEach(src => {
+      const img = new Image();
+      img.fetchPriority = 'low';
+      img.src = src;
+    });
+  }
+  
+  return { init, openGallery, closeGallery, preload };
 })();
 
 // Initialiser le gestionnaire de galerie

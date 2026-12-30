@@ -1,0 +1,86 @@
+/* Polices et icônes hébergées avec le site : aucun serveur externe à attendre.
+   Poppins (licence SIL OFL 1.1), caractères latins.
+   Boxicons 2.1.4 (licence MIT), réduit aux icônes utilisées ici.
+   Pour ajouter une icône, il faut aussi l'ajouter dans assets/fonts/icons.woff2. */
+@font-face {
+  font-family: "Poppins";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/poppins-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/poppins-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/poppins-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/poppins-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/poppins-800.woff2") format("woff2");
+}
+@font-face {
+  font-family: "boxicons";
+  font-display: block;
+  src: url("../fonts/icons.woff2") format("woff2");
+}
+
+.bx {
+  font-family: "boxicons";
+  font-weight: normal;
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  display: inline-block;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bx-bot::before { content: "\e9fa"; }
+.bx-chevron-left::before { content: "\ea4d"; }
+.bx-chevron-right::before { content: "\ea50"; }
+.bx-cloud-upload::before { content: "\ea67"; }
+.bx-code-alt::before { content: "\ea69"; }
+.bx-envelope::before { content: "\eac1"; }
+.bx-folder-open::before { content: "\eae1"; }
+.bx-headphone::before { content: "\eb08"; }
+.bx-home-alt::before { content: "\eb13"; }
+.bx-images::before { content: "\eb1e"; }
+.bx-list-check::before { content: "\eb40"; }
+.bx-menu::before { content: "\eb5f"; }
+.bx-pause::before { content: "\ebae"; }
+.bx-play::before { content: "\ebbd"; }
+.bx-refresh::before { content: "\ebd9"; }
+.bx-right-arrow-alt::before { content: "\ebe6"; }
+.bx-sitemap::before { content: "\ec10"; }
+.bx-user::before { content: "\ec63"; }
+.bx-volume-full::before { content: "\ec74"; }
+.bx-volume-mute::before { content: "\ec76"; }
+.bx-x::before { content: "\ec8d"; }
+.bxl-github::before { content: "\e93a"; }
+.bxl-linkedin::before { content: "\e94d"; }
+.bxl-soundcloud::before { content: "\e973"; }
+.bxl-whatsapp::before { content: "\e98a"; }
+.bxs-brush::before { content: "\ecf0"; }
+.bxs-disc::before { content: "\ed83"; }
+.bxs-envelope::before { content: "\ed9f"; }
+.bxs-magic-wand::before { content: "\ee15"; }
+.bxs-music::before { content: "\ee53"; }
+.bxs-palette::before { content: "\ee60"; }
+.bxs-phone::before { content: "\ee66"; }
+.bxs-sun::before { content: "\eebe"; }
+.bxs-videos::before { content: "\eef3"; }

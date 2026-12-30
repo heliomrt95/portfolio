@@ -8,7 +8,7 @@
   <!-- Sécurité : CSP partielle + Referrer-Policy via meta. GitHub Pages ne permet pas
        d'en-têtes HTTP, donc X-Frame-Options / HSTS / X-Content-Type-Options ne sont pas
        disponibles ici (ils exigeraient un hébergeur configurable). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com https://unpkg.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.emailjs.com; base-uri 'self'; form-action 'self' https://api.emailjs.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.emailjs.com; base-uri 'self'; form-action 'self' https://api.emailjs.com" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>Helio Martone — Développeur Web | Portfolio</title>
@@ -26,81 +26,22 @@
   <meta name="twitter:description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
   <meta name="twitter:image" content="https://heliomrt95.github.io/portfolio/assets/img/image2.webp" />
 
-  <!-- Preload ressources critiques -->
-  <link rel="preload" href="assets/img/image2.webp" as="image" />
-  
+  <!-- Chargés en priorité : la photo, les polices et les icônes de l'accueil -->
+  <link rel="preload" href="assets/img/image2.webp" as="image" fetchpriority="high" />
+  <link rel="preload" href="assets/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/icons.woff2" as="font" type="font/woff2" crossorigin />
+
+  <link rel="stylesheet" href="assets/css/fonts.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="stylesheet" href="assets/css/carousel.css" />
   <link rel="stylesheet" href="assets/css/theme.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="assets/img/icon.png">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playwrite+DE+Grund:wght@100..400&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
-    rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
-  
-  <!-- Styles critiques pour le preloader (inline pour éviter FOUC) -->
-  <style>
-    .preloader {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(180deg, rgba(190, 206, 222, 1) 0%, rgba(127, 155, 160, 1) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
-    }
-    .preloader.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .preloader__content {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2rem;
-    }
-    .preloader__spinner {
-      width: 50px;
-      height: 50px;
-      border: 3px solid rgba(255, 255, 255, 0.2);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: preloader-spin 0.8s linear infinite;
-    }
-    .preloader__text {
-      font-family: 'Poppins', sans-serif;
-      font-size: 1.2rem;
-      color: #fff;
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      opacity: 0.9;
-    }
-    @keyframes preloader-spin {
-      to { transform: rotate(360deg); }
-    }
-    /* Cacher le body pendant le chargement */
-    body.is-loading {
-      overflow: hidden;
-    }
-  </style>
 </head>
 
-<body class="is-loading">
-
-  <!-- ========== PRELOADER ========== -->
-  <div id="preloader" class="preloader">
-    <div class="preloader__content">
-      <div class="preloader__spinner"></div>
-      <span class="preloader__text">Chargement...</span>
-    </div>
-  </div>
+<body>
 
   <div id="form-overlay"></div> <!-- Fond flou -->
 
@@ -425,7 +366,7 @@
         <article class="carousel-card" data-index="0" data-type="site" data-link="https://levriers-du-sud.org/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/lds.webp" loading="eager" decoding="async" alt="Page d'accueil du site Lévriers du Sud">
+              <img src="assets/img/lds.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Lévriers du Sud">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Association</li><li>Next.js</li><li>PostgreSQL</li></ul>
@@ -441,7 +382,7 @@
         <article class="carousel-card" data-index="1" data-type="site" data-link="https://sipify.fr/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/sipify.webp" loading="eager" decoding="async" alt="Page d'accueil du site SIPify Labs">
+              <img src="assets/img/sipify.webp" loading="lazy" decoding="async" alt="Page d'accueil du site SIPify Labs">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Alternance</li><li>React</li><li>TypeScript</li></ul>
@@ -457,7 +398,7 @@
         <article class="carousel-card" data-index="2" data-type="site" data-link="https://vtcbisca.com/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/chauffeur-prive.webp" loading="eager" decoding="async" alt="Page d'accueil du site Chauffeur Privé">
+              <img src="assets/img/chauffeur-prive.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Chauffeur Privé">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Client</li><li>Next.js</li><li>Tailwind</li></ul>
@@ -473,7 +414,7 @@
         <article class="carousel-card" data-index="3" data-type="site" data-link="https://mamlittlenest.fr/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/little-nest.webp" loading="eager" decoding="async" alt="Page d'accueil du site MAM Little Nest">
+              <img src="assets/img/little-nest.webp" loading="lazy" decoding="async" alt="Page d'accueil du site MAM Little Nest">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Client</li><li>HTML / CSS</li><li>JavaScript</li></ul>
@@ -489,7 +430,7 @@
         <article class="carousel-card" data-index="4" data-type="site" data-link="https://moonacieserenatadautore.com/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/serenata-dautore.webp" loading="eager" decoding="async" alt="Page d'accueil du site Serenata d'Autore">
+              <img src="assets/img/serenata-dautore.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Serenata d'Autore">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Client</li><li>HTML / CSS</li><li>JavaScript</li></ul>
@@ -505,7 +446,7 @@
         <article class="carousel-card" data-index="5" data-type="site" data-link="https://a-ton-tour-gironde.vercel.app/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/a-ton-tour.webp" loading="eager" decoding="async" alt="Page d'accueil du site À ton tour !">
+              <img src="assets/img/a-ton-tour.webp" loading="lazy" decoding="async" alt="Page d'accueil du site À ton tour !">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>BUT MMI</li><li>JavaScript</li><li>Leaflet</li></ul>
@@ -521,7 +462,7 @@
         <article class="carousel-card" data-index="6" data-type="site" data-link="https://victoire-ruddy.vercel.app/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/victoires.webp" loading="eager" decoding="async" alt="Page d'accueil du site Victoires de la Musique">
+              <img src="assets/img/victoires.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Victoires de la Musique">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>BUT MMI</li><li>Rebranding</li></ul>
@@ -537,7 +478,7 @@
         <article class="carousel-card" data-index="7" data-type="site" data-link="https://blogart-groupe-3.onrender.com/index.php">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/leke.webp" loading="eager" decoding="async" alt="Page d'accueil du site BlogArt">
+              <img src="assets/img/leke.webp" loading="lazy" decoding="async" alt="Page d'accueil du site BlogArt">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>BUT MMI</li><li>PHP</li></ul>
@@ -553,7 +494,7 @@
         <article class="carousel-card" data-index="8" data-type="site" data-link="https://heliomrt95.github.io/museummi/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/museum.webp" loading="eager" decoding="async" alt="Page d'accueil du site Muséum de Bordeaux">
+              <img src="assets/img/museum.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Muséum de Bordeaux">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>BUT MMI</li><li>HTML / CSS</li></ul>
@@ -569,7 +510,7 @@
         <article class="carousel-card" data-index="9" data-type="site" data-link="https://heliomrt95.github.io/japan-website/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/jap.webp" loading="eager" decoding="async" alt="Page d'accueil du site Japan Website">
+              <img src="assets/img/jap.webp" loading="lazy" decoding="async" alt="Page d'accueil du site Japan Website">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Premiers pas</li><li>0 % IA</li></ul>
@@ -585,7 +526,7 @@
         <article class="carousel-card" data-index="10" data-type="site" data-link="https://heliomrt95.github.io/one-piece-website/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/one-piece.webp" loading="eager" decoding="async" alt="Page d'accueil du site One Piece">
+              <img src="assets/img/one-piece.webp" loading="lazy" decoding="async" alt="Page d'accueil du site One Piece">
             </div>
             <div class="carousel-card__content">
               <ul class="carousel-card__tags"><li>Premiers pas</li><li>0 % IA</li></ul>
@@ -718,7 +659,7 @@
         <article class="carousel-card carousel-card--gallery" data-index="3" data-type="gallery" data-gallery="photo">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/gallery/photo5.webp" loading="lazy" decoding="async" alt="Galerie Photo">
+              <img src="assets/img/gallery/photo5-miniature.webp" loading="lazy" decoding="async" alt="Galerie Photo">
               <!-- Overlay interactif -->
               <div class="carousel-card__hover-overlay">
                 <div class="carousel-card__hover-content">
@@ -748,7 +689,7 @@
         <article class="carousel-card carousel-card--gallery" data-index="4" data-type="gallery" data-gallery="affiches">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/affiches/affiche2.webp" loading="lazy" decoding="async" alt="Galerie Affiches">
+              <img src="assets/img/affiches/affiche2-miniature.webp" loading="lazy" decoding="async" alt="Galerie Affiches">
               <!-- Overlay interactif -->
               <div class="carousel-card__hover-overlay">
                 <div class="carousel-card__hover-content">
@@ -827,77 +768,9 @@
     </p>
   </footer>
 
-  <script src="js/script.js"></script>
-  <script src="js/carousel.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script>
-    (function () {
-      emailjs.init({
-        publicKey: "omrEvwwnobHjoxzml", // Clé publique EmailJS (SDK v4)
-        blockHeadless: true,            // Refuse les navigateurs automatisés
-        limitRate: { id: 'portfolio-contact', throttle: 10000 } // Un envoi toutes les 10 s
-      });
-    })();
-  </script>
-  
-  <!-- Preloader Script -->
-  <script>
-    (function() {
-      'use strict';
-      
-      const preloader = document.getElementById('preloader');
-      const body = document.body;
-      
-      // Images critiques à précharger (visibles immédiatement)
-      const criticalImages = [
-        'assets/img/image2.webp'  // Image principale hero
-      ];
-      
-      // Fonction pour précharger une image
-      function preloadImage(src) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = resolve;
-          img.onerror = resolve; // Résoudre même en cas d'erreur pour ne pas bloquer
-          img.src = src;
-        });
-      }
-      
-      // Fonction pour masquer le preloader
-      function hidePreloader() {
-        preloader.classList.add('hidden');
-        body.classList.remove('is-loading');
-        
-        // Supprimer le preloader du DOM après la transition
-        setTimeout(() => {
-          if (preloader.parentNode) {
-            preloader.parentNode.removeChild(preloader);
-          }
-        }, 500);
-      }
-      
-      // Attendre le chargement des ressources critiques uniquement
-      // (la galerie photo se charge à l'ouverture de sa modale, pas au démarrage)
-      Promise.all([
-        // Attendre que le DOM soit prêt
-        new Promise(resolve => {
-          if (document.readyState === 'complete') {
-            resolve();
-          } else {
-            window.addEventListener('load', resolve);
-          }
-        }),
-        // Précharger les images critiques
-        ...criticalImages.map(preloadImage)
-      ]).then(() => {
-        // Délai minimum pour éviter un flash trop rapide
-        setTimeout(hidePreloader, 300);
-      });
-      
-      // Fallback : masquer après 5 secondes max (au cas où)
-      setTimeout(hidePreloader, 5000);
-    })();
-  </script>
+  <script src="js/vendor/emailjs-4.4.1.min.js" defer></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/carousel.js" defer></script>
 </body>
 
 </html>

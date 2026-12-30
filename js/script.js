@@ -57,6 +57,14 @@ document.addEventListener('DOMContentLoaded', function () {
   overlay.addEventListener('click', hideForm);
 
   // ========== ENVOI DU FORMULAIRE ==========
+  if (window.emailjs) {
+    emailjs.init({
+      publicKey: 'omrEvwwnobHjoxzml', // Clé publique EmailJS (SDK v4)
+      blockHeadless: true,            // Refuse les navigateurs automatisés
+      limitRate: { id: 'portfolio-contact', throttle: 10000 } // Un envoi toutes les 10 s
+    });
+  }
+
   function setStatus(text, type) {
     formStatus.textContent = text;
     formStatus.dataset.type = type || '';
@@ -92,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
     submitBtn.disabled = true;
     setStatus('Envoi en cours…');
 
-    // emailjs peut manquer si le CDN est bloqué
+    // Si emailjs manque, l'erreur affiche aussi le lien vers la boîte mail
     Promise.resolve()
       .then(() => emailjs.sendForm('service_jb956ot', 'template_clhib1b', form))
       .then(showSuccess)
@@ -113,6 +121,15 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   document.getElementById('age').textContent = getAge(new Date());
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ========== CHARGEMENT EN AVANCE ==========
+  // L'accueil s'affiche d'abord. Dès qu'il est prêt, les images du reste de la page
+  // se chargent sans attendre le défilement.
+  function loadRemainingImages() {
+    document.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
+  }
+  if (document.readyState === 'complete') loadRemainingImages();
+  else window.addEventListener('load', loadRemainingImages);
 
   // ========== REFLET QUI SUIT LA SOURIS SUR LES BLOCS ==========
   document.querySelectorAll('.stack-group').forEach(function (group) {
@@ -168,42 +185,14 @@ document.addEventListener('DOMContentLoaded', function () {
   // ========== SCROLL REVEAL ANIMATIONS ==========
   const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
 
-  // Options pour l'Intersection Observer
-  const revealOptions = {
-    threshold: 0.15, // Déclenche quand 15% de l'élément est visible
-    rootMargin: '0px 0px -50px 0px' // Déclenche un peu avant que l'élément soit complètement visible
-  };
-
-  // Fonction pour révéler les éléments (fonctionne dans les deux sens)
-  const revealObserver = new IntersectionObserver(function(entries) {
+  // Chaque bloc apparaît une seule fois, juste avant d'entrer dans l'écran
+  const revealObserver = new IntersectionObserver(function (entries) {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-      } else {
-        // Retirer la classe revealed quand l'élément sort du viewport
-        // pour que l'animation se déclenche à nouveau quand on remonte
-        entry.target.classList.remove('revealed');
-      }
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('revealed');
+      revealObserver.unobserve(entry.target);
     });
-  }, revealOptions);
+  }, { rootMargin: '0px 0px 10% 0px' });
 
-  // Observer tous les éléments avec la classe scroll-reveal
-  scrollRevealElements.forEach(element => {
-    revealObserver.observe(element);
-  });
-
-  // Pour les éléments qui sont déjà visibles au chargement (comme la section home)
-  // On les révèle immédiatement
-  const checkInitialVisibility = () => {
-    scrollRevealElements.forEach(element => {
-      const rect = element.getBoundingClientRect();
-      const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-      if (isVisible) {
-        element.classList.add('revealed');
-      }
-    });
-  };
-
-  // Vérifier après un court délai pour s'assurer que le DOM est complètement chargé
-  setTimeout(checkInitialVisibility, 100);
+  scrollRevealElements.forEach(element => revealObserver.observe(element));
 });

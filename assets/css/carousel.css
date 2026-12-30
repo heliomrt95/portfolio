@@ -552,15 +552,15 @@
 }
 
 .carousel-section__header.scroll-reveal {
-  transition-delay: 0.15s;
+  transition-delay: 0.05s;
 }
 
 .carousel-container.scroll-reveal {
-  transition-delay: 0.3s;
+  transition-delay: 0.1s;
 }
 
 .carousel-cta.scroll-reveal {
-  transition-delay: 0.2s;
+  transition-delay: 0.1s;
 }
 
 /* ========== ICÔNE PLAY SUR LES MINIATURES VIDÉO ========== */
