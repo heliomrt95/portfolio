@@ -31,21 +31,15 @@ body::after {
   overflow: hidden;
 }
 
-/* Courbes de niveau */
-.home::before,
-.services::before {
-  content: "";
+/* Courbes de niveau, dessinées et animées par waves.js */
+.waves {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: -1;
-  background: url("../img/texture-lignes.svg") center / cover no-repeat;
-  opacity: 0.4;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
-}
-
-.services::before {
-  transform: scaleX(-1);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* Lumières qui dérivent lentement */
@@ -102,6 +96,48 @@ body::after {
 
   .navbar a:hover {
     color: var(--secondary-color);
+  }
+}
+
+/* Bordure liquide : waves.js découpe le fond de la barre et trace sa ligne */
+.header.is-liquid {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.header-water {
+  position: absolute;
+  inset: 0 0 -34px;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.header-water__fill,
+.header-water__line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.header-water__fill {
+  background: rgba(176, 196, 210, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* La même ligne blanche que les courbes du fond */
+.header-water__line path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.6;
+}
+
+@media (min-width: 1286px) {
+  .navbar a::before {
+    border-radius: 3rem;
+    background: rgba(255, 255, 255, 0.5);
   }
 }
 
@@ -236,6 +272,13 @@ body::after {
   border-radius: 30%;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: var(--lift);
+  transition: none; /* waves.js les fait flotter à chaque image */
+}
+
+/* Une icône d'application a déjà son propre fond */
+.home-img .orbit__logo--app img {
+  padding: 0;
+  background: none;
 }
 
 @keyframes spin {
@@ -469,6 +512,33 @@ body::after {
   color: #fff;
   font-size: 1.25rem;
   font-weight: 500;
+}
+
+/* Les trois outils qui tiennent le process */
+.method-base {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.6rem;
+  margin-top: 3.5rem;
+}
+
+.method-base > div {
+  padding: 2rem 2.2rem;
+  border: 1px solid rgba(190, 206, 222, 0.28);
+  border-radius: 2rem;
+  background: rgba(190, 206, 222, 0.1);
+}
+
+.method-base dt {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.method-base dd {
+  margin-top: 0.4rem;
+  font-size: 1.4rem;
+  line-height: 1.55;
+  color: #cfd9e4;
 }
 
 .method-note {
@@ -931,6 +1001,10 @@ button:focus-visible,
 
   .method-tags {
     grid-column: 2;
+  }
+
+  .method-base {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

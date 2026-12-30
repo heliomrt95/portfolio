@@ -57,6 +57,7 @@
 .bx-code-alt::before { content: "\ea69"; }
 .bx-envelope::before { content: "\eac1"; }
 .bx-folder-open::before { content: "\eae1"; }
+.bx-git-pull-request::before { content: "\eaf4"; }
 .bx-headphone::before { content: "\eb08"; }
 .bx-home-alt::before { content: "\eb13"; }
 .bx-images::before { content: "\eb1e"; }
@@ -64,7 +65,6 @@
 .bx-menu::before { content: "\eb5f"; }
 .bx-pause::before { content: "\ebae"; }
 .bx-play::before { content: "\ebbd"; }
-.bx-refresh::before { content: "\ebd9"; }
 .bx-right-arrow-alt::before { content: "\ebe6"; }
 .bx-sitemap::before { content: "\ec10"; }
 .bx-user::before { content: "\ec63"; }
@@ -76,10 +76,8 @@
 .bxl-soundcloud::before { content: "\e973"; }
 .bxl-whatsapp::before { content: "\e98a"; }
 .bxs-brush::before { content: "\ecf0"; }
-.bxs-disc::before { content: "\ed83"; }
 .bxs-envelope::before { content: "\ed9f"; }
 .bxs-magic-wand::before { content: "\ee15"; }
-.bxs-music::before { content: "\ee53"; }
 .bxs-palette::before { content: "\ee60"; }
 .bxs-phone::before { content: "\ee66"; }
 .bxs-sun::before { content: "\eebe"; }

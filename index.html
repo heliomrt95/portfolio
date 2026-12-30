@@ -205,10 +205,10 @@
 
       <div class="social-icons">
         <a href="https://www.linkedin.com/in/helio-martone-1141b3384/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bx bxl-linkedin"></i></a>
+        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
         <a href="mailto:helio.martone13@gmail.com" aria-label="M'écrire un email"><i class="bx bxs-envelope"></i></a>
         <a href="https://wa.me/33645407273" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bx bxl-whatsapp"></i></a>
         <a href="tel:+33645407273" aria-label="M'appeler"><i class="bx bxs-phone"></i></a>
-        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
       </div>
       <div class="btn-group">
         <a href="#projects" class="btn">Voir mes projets</a>
@@ -221,7 +221,7 @@
       <div class="orbit" aria-hidden="true">
         <div class="orbit__arm" style="--a:0deg"><div class="orbit__logo"><img src="assets/img/logos/nextdotjs.svg" alt=""></div></div>
         <div class="orbit__arm" style="--a:60deg"><div class="orbit__logo"><img src="assets/img/logos/photoshop.svg" alt=""></div></div>
-        <div class="orbit__arm" style="--a:120deg"><div class="orbit__logo"><img src="assets/img/logos/typescript.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:120deg"><div class="orbit__logo orbit__logo--app"><img src="assets/img/logos/fl-studio.webp" alt=""></div></div>
         <div class="orbit__arm" style="--a:180deg"><div class="orbit__logo"><img src="assets/img/logos/unity.svg" alt=""></div></div>
         <div class="orbit__arm" style="--a:240deg"><div class="orbit__logo"><img src="assets/img/logos/react.svg" alt=""></div></div>
         <div class="orbit__arm" style="--a:300deg"><div class="orbit__logo"><img src="assets/img/logos/after-effects.svg" alt=""></div></div>
@@ -297,36 +297,41 @@
         <ol class="method-steps">
           <li>
             <i class='bx bx-sitemap'></i>
-            <h4>Structurer</h4>
-            <p>Découper le besoin, puis écrire le contexte et les règles du projet dans un fichier que l'IA relit à chaque session.</p>
-            <ul class="method-tags"><li>CLAUDE.md</li></ul>
+            <h4>Cadrer</h4>
+            <p>Partir du besoin et écrire une spec technique avec l'IA, en mode plan. Rien ne se code avant validation.</p>
+            <ul class="method-tags"><li>Spec</li><li>Mode plan</li></ul>
           </li>
           <li>
             <i class='bx bx-list-check'></i>
             <h4>Planifier</h4>
-            <p>Valider un plan d'action avant de toucher au code, puis ouvrir une branche pour chaque sujet.</p>
-            <ul class="method-tags"><li>Plan</li><li>Branche</li></ul>
+            <p>Choisir ce qui entre dans le sprint et prévoir les tests avant la première ligne de code.</p>
+            <ul class="method-tags"><li>Sprint</li><li>Plan de test</li></ul>
           </li>
           <li>
             <i class='bx bx-bot'></i>
-            <h4>Construire avec l'IA</h4>
-            <p>Appeler un skill par une commande&nbsp;: l'IA suit un process déjà écrit, pas une consigne improvisée.</p>
-            <ul class="method-tags"><li>Skills</li><li>Commandes</li></ul>
+            <h4>Développer</h4>
+            <p>Avancer sur une branche feature ou fix. Des sub-agents prennent en charge les tâches isolées.</p>
+            <ul class="method-tags"><li>Branche</li><li>Sub-agents</li></ul>
+          </li>
+          <li>
+            <i class='bx bx-git-pull-request'></i>
+            <h4>Clôturer</h4>
+            <p>Vérifier les tests, mettre la doc à jour, puis ouvrir une pull request, contrôlée par la CI et relue par l'IA.</p>
+            <ul class="method-tags"><li>Pull request</li><li>CI</li><li>RETEX</li></ul>
           </li>
           <li>
             <i class='bx bx-cloud-upload'></i>
-            <h4>Vérifier et livrer</h4>
-            <p>Des hooks lancent les contrôles automatiquement. Je relis la pull request, puis je mets en ligne.</p>
-            <ul class="method-tags"><li>Hooks</li><li>Pull request</li></ul>
-          </li>
-          <li>
-            <i class='bx bx-refresh'></i>
-            <h4>Faire évoluer</h4>
-            <p>Corriger avec un fix ciblé, livrer la mise à jour et compléter les règles pour la suite.</p>
-            <ul class="method-tags"><li>Fix</li><li>Patch</li></ul>
+            <h4>Livrer</h4>
+            <p>Créer la version, la valider en pré-production, puis déployer. Chaque étape attend un feu vert humain.</p>
+            <ul class="method-tags"><li>Release</li><li>Déploiement</li></ul>
           </li>
         </ol>
-        <p class="method-note">Ce process et ce vocabulaire, je les acquiers chaque jour en alternance chez SIPify.</p>
+        <dl class="method-base">
+          <div><dt>Skills</dt><dd>Chaque étape est un skill, lancé par une commande. L'IA suit un process déjà écrit, pas une consigne improvisée.</dd></div>
+          <div><dt>Hooks</dt><dd>Des garde-fous qui se déclenchent seuls&nbsp;: ils rappellent le contexte du sprint et bloquent les commandes dangereuses.</dd></div>
+          <div><dt>CLAUDE.md</dt><dd>La mémoire du projet&nbsp;: ses règles, relues par l'IA à chaque session et améliorées à la fin de chaque sprint.</dd></div>
+        </dl>
+        <p class="method-note">C'est le process que j'applique et que je fais évoluer chaque jour en alternance chez SIPify.</p>
       </article>
 
       <article class="stack-group stack-group--dev scroll-reveal fade-in-up">
@@ -378,8 +383,8 @@
           <li class="tool tool--row" style="--c:#9999ff"><img src="assets/img/logos/premiere-pro.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Premiere Pro</strong><small>Montage et courts-métrages</small></div></li>
           <li class="tool tool--row" style="--c:#9999ff"><img src="assets/img/logos/after-effects.svg" alt="" loading="lazy" width="44" height="44"><div><strong>After Effects</strong><small>Motion design</small></div></li>
           <li class="tool tool--row" style="--c:#31a8ff"><img src="assets/img/logos/lightroom.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Lightroom</strong><small>Photographie</small></div></li>
-          <li class="tool tool--row" style="--c:#ff8a3d"><i class='bx bxs-music'></i><div><strong>FL Studio</strong><small>Composition, remix, musiques de film</small></div></li>
-          <li class="tool tool--row" style="--c:#2d3035"><i class='bx bxs-disc'></i><div><strong>Serato DJ</strong><small>Mix</small></div></li>
+          <li class="tool tool--row" style="--c:#ff8a3d"><img src="assets/img/logos/fl-studio.webp" alt="" loading="lazy" width="44" height="44"><div><strong>FL Studio</strong><small>Composition, remix, musiques de film</small></div></li>
+          <li class="tool tool--row" style="--c:#0068b0"><img src="assets/img/logos/serato.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Serato DJ</strong><small>Mix</small></div></li>
         </ul>
         <div class="stack-links">
           <a href="#creation-numerique" class="btn stack-btn">Voir les créations</a>
@@ -797,10 +802,10 @@
   <footer class="footer scroll-reveal fade-in-up">
     <div class="social-icons">
         <a href="https://www.linkedin.com/in/helio-martone-1141b3384/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bx bxl-linkedin"></i></a>
+        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
         <a href="mailto:helio.martone13@gmail.com" aria-label="M'écrire un email"><i class="bx bxs-envelope"></i></a>
         <a href="https://wa.me/33645407273" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bx bxl-whatsapp"></i></a>
         <a href="tel:+33645407273" aria-label="M'appeler"><i class="bx bxs-phone"></i></a>
-        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
       </div>
     <ul class="list">
       <li>
@@ -820,6 +825,7 @@
 
   <script src="js/vendor/emailjs-4.4.1.min.js" defer></script>
   <script src="js/script.js" defer></script>
+  <script src="js/waves.js" defer></script>
   <!-- carousel.js en premier : il duplique les cartes, que gallery.js et video.js rendent cliquables -->
   <script src="js/carousel.js" defer></script>
   <script src="js/gallery.js" defer></script>
