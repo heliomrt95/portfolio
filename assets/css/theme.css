@@ -436,7 +436,7 @@ body::after {
   transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.method-steps li:hover i {
+.method-steps > li:hover i {
   transform: scale(1.1);
 }
 
@@ -451,6 +451,24 @@ body::after {
   font-size: 1.4rem;
   line-height: 1.55;
   color: #cfd9e4;
+}
+
+.method-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  list-style: none;
+}
+
+.method-tags li {
+  padding: 0.3rem 1rem;
+  border: 1px solid rgba(190, 206, 222, 0.45);
+  border-radius: 999px;
+  background: rgba(190, 206, 222, 0.14);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 
 .method-note {
@@ -481,6 +499,16 @@ body::after {
 
 .tools--but {
   flex: 0 0 auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+/* Cinq tuiles : trois puis deux, sans trou */
+.tools--but .tool {
+  grid-column: span 2;
+}
+
+.tools--but .tool:nth-child(n + 4) {
+  grid-column: span 3;
 }
 
 .tools--rows {
@@ -887,18 +915,22 @@ button:focus-visible,
     background: linear-gradient(180deg, var(--bg-color), var(--second-bg-color));
   }
 
-  .method-steps li {
+  .method-steps > li {
     display: grid;
     grid-template-columns: 5.2rem minmax(0, 1fr);
     column-gap: 2rem;
   }
 
   .method-steps i {
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
   }
 
   .method-steps h4 {
     margin: 0 0 0.2rem;
+  }
+
+  .method-tags {
+    grid-column: 2;
   }
 }
 
@@ -953,12 +985,20 @@ button:focus-visible,
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .tools--but {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
   .tools--rows {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tools--but {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .tools--but .tool:nth-child(n) {
+    grid-column: span 3;
+  }
+
+  .tools--but .tool:last-child {
+    grid-column: 1 / -1;
   }
 
   #contact-form {
@@ -987,8 +1027,12 @@ button:focus-visible,
 
 /* Deux blocs côte à côte sur un écran moyen : les noms longs ont besoin de place */
 @media (min-width: 1001px) and (max-width: 1285px) {
-  .tools--but {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .tools--but .tool:nth-child(n) {
+    grid-column: span 3;
+  }
+
+  .tools--but .tool:last-child {
+    grid-column: 1 / -1;
   }
 }
 
