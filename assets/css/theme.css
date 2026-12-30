@@ -479,6 +479,10 @@ body::after {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.tools--but {
+  flex: 0 0 auto;
+}
+
 .tools--rows {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -953,6 +957,10 @@ button:focus-visible,
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .tools--but {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   #contact-form {
     padding: 2.2rem;
   }
@@ -974,5 +982,22 @@ button:focus-visible,
 
   .carousel-section__title {
     font-size: 2.6rem;
+  }
+}
+
+/* Deux blocs côte à côte sur un écran moyen : les noms longs ont besoin de place */
+@media (min-width: 1001px) and (max-width: 1285px) {
+  .tools--but {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .stack-group header > div {
+    min-width: 0;
+  }
+
+  .stack-group h3 {
+    font-size: 2.2rem;
   }
 }
