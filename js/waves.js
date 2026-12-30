@@ -1,9 +1,11 @@
 /* ========================================
-   ONDES, NAVBAR ET BOUTONS LIQUIDES
-   Trois effets discrets qui partagent la même animation :
-   - les ondes qui partent du portrait et s'effacent avant tout bord ;
-   - un léger creux sous le lien survolé et sous la section affichée ;
-   - le contour des boutons, attiré par le curseur comme une goutte.
+   ONDES ET MATIÈRE MOLLE
+   Tout le site partage la même animation et la même matière :
+   - les ondes qui partent du portrait, dont le contour les suit ;
+   - les logos en orbite, qui s'écartent du curseur ;
+   - la bordure de la navbar ;
+   - les boutons et les blocs, dont le contour se gonfle vers le curseur
+     puis revient en place comme une guimauve.
    ======================================== */
 document.addEventListener('DOMContentLoaded', function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,6 +13,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Rapproche une valeur de sa cible, sans jamais la dépasser
   const ease = (value, target, speed, dt) => value + (target - value) * (1 - Math.exp(-speed * dt));
+
+  // Ressort : plus il est amorti, moins il rebondit
+  function spring(item, target, stiffness, damping, dt) {
+    item.speed = (item.speed + (target - item.size) * stiffness * dt) * Math.exp(-dt * damping);
+    item.size += item.speed * dt;
+  }
 
   // Courbe lisse passant par le milieu de chaque segment
   function trace(points, move, curve) {
@@ -20,6 +28,14 @@ document.addEventListener('DOMContentLoaded', function () {
       const next = points[(i + 1) % points.length];
       curve(point[0], point[1], (point[0] + next[0]) / 2, (point[1] + next[1]) / 2);
     });
+  }
+
+  function pathOf(points) {
+    let d = '';
+    trace(points,
+      (x, y) => { d = `M${x.toFixed(1)} ${y.toFixed(1)}`; },
+      (a, b, x, y) => { d += `Q${a.toFixed(1)} ${b.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; });
+    return d + 'Z';
   }
 
   // ========== ANIMATION PARTAGÉE ==========
@@ -67,7 +83,10 @@ document.addEventListener('DOMContentLoaded', function () {
   canvas.setAttribute('aria-hidden', 'true');
   portrait.prepend(canvas);
 
+  portrait.classList.add('is-soft');
+
   const RINGS = 5;
+  const ZOOM = 1.06; // La photo est un peu plus grande que son contour, qui peut donc se gonfler (voir theme.css)
   const halo = { first: 0, last: 0, size: 0, phase: 0, time: 0, scroll: window.scrollY, visible: true };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, force: 0, inside: false };
 
@@ -90,8 +109,31 @@ document.addEventListener('DOMContentLoaded', function () {
     wake();
   }
 
+  // Écart d'un point du cercle : le curseur repousse les lignes, vers l'extérieur ou vers le portrait
+  function bend(angle, radius) {
+    if (pointer.force < 0.01) return 0;
+    const c = halo.size / 2;
+    const ox = c + Math.cos(angle) * radius - pointer.x;
+    const oy = c + Math.sin(angle) * radius - pointer.y;
+    const side = Math.tanh((radius - Math.hypot(pointer.x - c, pointer.y - c)) / 14);
+    return pointer.force * Math.min(13, radius * 0.05) * side * Math.exp(-(ox * ox + oy * oy) / 7000);
+  }
+
+  function drawPhoto() {
+    const c = photo.offsetWidth / 2;
+    const points = [];
+    for (let i = 0; i < 72; i++) {
+      const angle = i / 72 * TAU;
+      const calm = c * (1 + 0.005 * Math.sin(2 * angle + halo.time * 0.6) + 0.004 * Math.sin(3 * angle - halo.time * 0.45));
+      const radius = (calm + bend(angle, c)) / ZOOM;
+      points.push([c + Math.cos(angle) * radius, c + Math.sin(angle) * radius]);
+    }
+    photo.style.clipPath = `path("${pathOf(points)}")`;
+  }
+
   function drawHalo() {
     const c = halo.size / 2;
+    drawPhoto();
     ctx.clearRect(0, 0, halo.size, halo.size);
 
     // Un reflet tourne lentement autour du portrait, comme la lumière sur l'eau
@@ -110,17 +152,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const angle = i / 72 * TAU;
         // Presque un cercle : l'onde s'assouplit en s'éloignant
         const soft = 1 - p * 0.022 * (1 + 0.6 * Math.sin(2 * angle + r * 1.9 + halo.time * 0.3) + 0.4 * Math.sin(3 * angle - r * 1.3 - halo.time * 0.24));
-        let x = c + Math.cos(angle) * radius * soft;
-        let y = c + Math.sin(angle) * radius * soft;
-        if (pointer.force > 0.01) {
-          const ox = x - pointer.x;
-          const oy = y - pointer.y;
-          const dist = Math.sqrt(ox * ox + oy * oy) || 1;
-          const push = pointer.force * 9 * Math.exp(-dist * dist / 9000);
-          x += ox / dist * push;
-          y += oy / dist * push;
-        }
-        points.push([x, y]);
+        const reach = radius * soft + bend(angle, radius);
+        points.push([c + Math.cos(angle) * reach, c + Math.sin(angle) * reach]);
       }
       ctx.globalAlpha = Math.min(1, p / 0.12) * Math.pow(1 - p, 1.3);
       ctx.beginPath();
@@ -138,14 +171,36 @@ document.addEventListener('DOMContentLoaded', function () {
     halo.time += dt;
     halo.phase = (halo.phase + dt * 0.045 + scrolled * 0.00012) % 1;
 
-    // Un geste rapide n'agite pas les ondes : elles ne s'écartent que si le curseur s'attarde
+    // Un geste rapide n'agite pas les ondes : elles s'écartent quand le curseur ralentit
     const speed = Math.hypot(pointer.tx - pointer.x, pointer.ty - pointer.y);
     pointer.x = ease(pointer.x, pointer.tx, 7, dt);
     pointer.y = ease(pointer.y, pointer.ty, 7, dt);
-    pointer.force = ease(pointer.force, pointer.inside && speed < 60 ? 1 : 0, 4, dt);
+    pointer.force = ease(pointer.force, pointer.inside ? 1 / (1 + (speed / 90) ** 2) : 0, 5, dt);
     drawHalo();
+    moveLogos(dt);
     return true;
   });
+
+  // Les logos en orbite esquivent le curseur, puis reprennent leur place
+  const logos = [...portrait.querySelectorAll('.orbit__logo')].map(box => ({ box, img: box.firstElementChild, x: 0, y: 0, vx: 0, vy: 0 }));
+
+  function moveLogos(dt) {
+    if (!pointer.inside && logos.every(logo => Math.abs(logo.x) + Math.abs(logo.y) + Math.abs(logo.vx) + Math.abs(logo.vy) < 0.2)) return;
+    const origin = canvas.getBoundingClientRect();
+    const rects = logos.map(logo => logo.box.getBoundingClientRect());
+    logos.forEach(function (logo, i) {
+      const ox = rects[i].left + rects[i].width / 2 - origin.left - pointer.x;
+      const oy = rects[i].top + rects[i].height / 2 - origin.top - pointer.y;
+      const dist = Math.hypot(ox, oy) || 1;
+      const near = pointer.inside ? Math.max(0, 1 - dist / 130) : 0;
+      const push = 34 * near * (2 - near);
+      logo.vx = (logo.vx + (ox / dist * push - logo.x) * 110 * dt) * Math.exp(-dt * 9);
+      logo.vy = (logo.vy + (oy / dist * push - logo.y) * 110 * dt) * Math.exp(-dt * 9);
+      logo.x += logo.vx * dt;
+      logo.y += logo.vy * dt;
+      logo.img.style.transform = `translate(${logo.x.toFixed(1)}px, ${logo.y.toFixed(1)}px)`;
+    });
+  }
 
   home.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;
@@ -163,7 +218,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }, { rootMargin: '-5px 0px' }).observe(home); // Une section qui touche juste le bord ne compte pas
 
   // ========== LA BORDURE DE LA NAVBAR ==========
-  // Chaque lien a son propre creux : il se forme et disparaît sur place
+  // Au repos, un creux marque la section affichée. Au survol, la bordure se gonfle
+  // sous le curseur, comme les boutons.
   const header = document.querySelector('.header');
   const links = [...document.querySelectorAll('.navbar a[href^="#"]:not(.navbar-contact-btn)')];
   const water = document.createElement('div');
@@ -178,13 +234,13 @@ document.addEventListener('DOMContentLoaded', function () {
   const STEP = 12;
   const edge = { w: 0, h: 0, base: [] };
   const dips = links.map(link => ({ link, x: 0, depth: 0 }));
-  let hovered = null;
+  const swell = { x: 0, tx: 0, size: 0, speed: 0, over: false };
+  let focused = null;
   let current = links[0];
 
   function dipTarget(dip) {
-    if (window.innerWidth < 1286) return 0;
-    if (dip.link === hovered) return 9;
-    return dip.link === current ? 6 : 0;
+    if (window.innerWidth < 1286 || swell.over) return 0;
+    return dip.link === (focused || current) ? 6 : 0;
   }
 
   function measureEdge() {
@@ -214,6 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
       dips.forEach(function (dip) {
         if (dip.depth > 0.05) y -= dip.depth * Math.exp(-(((x - dip.x) / 46) ** 2));
       });
+      y += swell.size * Math.exp(-(((x - swell.x) / 62) ** 2));
       return [x, y];
     });
     let curve = `L0 ${points[0][1].toFixed(1)}`;
@@ -235,6 +292,11 @@ document.addEventListener('DOMContentLoaded', function () {
       dip.depth = ease(dip.depth, target, 7, dt);
       moving = true;
     });
+    if (swell.over || Math.abs(swell.size) > 0.05 || Math.abs(swell.speed) > 0.5) {
+      swell.x = ease(swell.x, swell.tx, 9, dt);
+      spring(swell, swell.over ? 7 : 0, 130, 11, dt);
+      moving = true;
+    }
     if (moving) drawEdge();
     return moving;
   });
@@ -244,15 +306,21 @@ document.addEventListener('DOMContentLoaded', function () {
     else wake();
   }
 
-  function hoverLink(link) {
-    hovered = link;
-    changeDips();
-  }
+  header.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    swell.tx = e.clientX;
+    if (!swell.over && swell.size < 0.2) swell.x = swell.tx;
+    swell.over = true;
+    wake();
+  }, { passive: true });
+  header.addEventListener('pointerleave', function () { swell.over = false; wake(); });
+
   links.forEach(function (link) {
-    link.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') hoverLink(link); });
-    link.addEventListener('pointerleave', function () { hoverLink(null); });
-    link.addEventListener('focus', function () { if (link.matches(':focus-visible')) hoverLink(link); });
-    link.addEventListener('blur', function () { hoverLink(null); });
+    link.addEventListener('focus', function () {
+      if (link.matches(':focus-visible')) focused = link;
+      changeDips();
+    });
+    link.addEventListener('blur', function () { focused = null; changeDips(); });
   });
 
   // La section affichée est signalée par le creux, et par aria-current pour les lecteurs d'écran
@@ -279,80 +347,145 @@ document.addEventListener('DOMContentLoaded', function () {
     setCurrent();
   }, { passive: true });
 
-  // ========== LES BOUTONS LIQUIDES ==========
-  // Le contour est redessiné en SVG : il se gonfle un peu vers le curseur, puis revient
-  document.querySelectorAll('.btn, #contact-btn').forEach(function (button) {
+  // ========== LA MATIÈRE DES BOUTONS ET DES BLOCS ==========
+  const SKIN = 14; // Marge autour du bloc pour que la matière puisse déborder (voir .skin dans theme.css)
+  const shapes = new Map();
+
+  // Contour d'un rectangle arrondi : des points, chacun avec sa direction vers l'extérieur
+  function outlineOf(w, h, radius, inset) {
+    w -= inset * 2;
+    h -= inset * 2;
+    const r = Math.max(1, Math.min(radius - inset, w / 2, h / 2));
+    const points = [];
+    function side(x, y, dx, dy, length) {
+      const count = Math.round(length / 14);
+      for (let i = 0; i < count; i++) points.push([inset + x + dx * length * i / count, inset + y + dy * length * i / count, dy, -dx]);
+    }
+    function corner(x, y, start) {
+      const count = Math.max(3, Math.round(r * Math.PI / 2 / 7));
+      for (let i = 0; i < count; i++) {
+        const angle = start + i / count * Math.PI / 2;
+        points.push([inset + x + Math.cos(angle) * r, inset + y + Math.sin(angle) * r, Math.cos(angle), Math.sin(angle)]);
+      }
+    }
+    side(r, 0, 1, 0, w - r * 2);
+    corner(w - r, r, -Math.PI / 2);
+    side(w, r, 0, 1, h - r * 2);
+    corner(w - r, h - r, 0);
+    side(w - r, h, -1, 0, w - r * 2);
+    corner(r, h - r, Math.PI / 2);
+    side(0, h - r, 0, -1, h - r * 2);
+    corner(r, r, Math.PI);
+    return points;
+  }
+
+  // size : gonflement maximal, reach : largeur de la bosse, line : épaisseur du trait,
+  // jelly : rebond, clip : éléments à découper (fonds en dégradé, images),
+  // zone : parent qui reçoit la souris, quand le bloc lui-même s'incline
+  function soften(el, { size, reach, line = 0, jelly = false, clip = null, zone = null }) {
+    const area = zone ? el.closest(zone) : el;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.setAttribute('class', 'liquid');
     svg.setAttribute('aria-hidden', 'true');
     svg.append(path);
-    button.append(svg);
-    button.classList.add('liquid-btn');
-
-    let outline = [];
-    let over = false;
-    const drop = { x: 0, y: 0, tx: 0, ty: 0, size: 0, speed: 0 };
-
-    // Des points réguliers sur le contour, chacun avec sa direction vers l'extérieur
-    function measure() {
-      const w = button.offsetWidth - 2;
-      const h = button.offsetHeight - 2;
-      if (w <= 0) return;
-      const r = h / 2;
-      const flat = w - h;
-      const total = flat * 2 + r * TAU;
-      const count = Math.round(total / 9);
-      outline = Array.from({ length: count }, function (_, i) {
-        let s = i / count * total;
-        if (s < flat) return [r + s, 0, 0, -1];
-        s -= flat;
-        if (s < r * Math.PI) return [r + flat + Math.sin(s / r) * r, r - Math.cos(s / r) * r, Math.sin(s / r), -Math.cos(s / r)];
-        s -= r * Math.PI;
-        if (s < flat) return [r + flat - s, h, 0, 1];
-        s -= flat;
-        return [r - Math.sin(s / r) * r, r + Math.cos(s / r) * r, -Math.sin(s / r), Math.cos(s / r)];
-      });
-      draw();
+    const clipped = [];
+    let skin = null;
+    if (clip) {
+      skin = document.createElement('span');
+      skin.className = 'skin';
+      skin.setAttribute('aria-hidden', 'true');
+      el.prepend(skin, svg);
+      clipped.push(...el.querySelectorAll(clip));
+    } else {
+      el.append(svg);
     }
+    el.classList.add('soft');
+
+    const shape = { size: 0, speed: 0, x: 0, y: 0, tx: 0, ty: 0, over: false, outline: [], w: 0, h: 0, radius: 0 };
+
+    shape.read = function () {
+      const style = getComputedStyle(el);
+      shape.w = el.offsetWidth;
+      shape.h = el.offsetHeight;
+      shape.radius = parseFloat(style.borderTopLeftRadius) * (style.borderTopLeftRadius.endsWith('%') ? shape.w / 100 : 1);
+      shape.edge = el.clientLeft;
+    };
+
+    shape.fit = function () {
+      if (!shape.w) return;
+      shape.outline = outlineOf(shape.w, shape.h, shape.radius, line / 2);
+      svg.style.left = svg.style.top = -shape.edge + 'px';
+      draw();
+    };
 
     function draw() {
-      const points = outline.map(function ([x, y, nx, ny]) {
-        const push = drop.size * Math.exp(-((x - drop.x) ** 2 + (y - drop.y) ** 2) / 1500);
-        return [x + 1 + nx * push, y + 1 + ny * push];
+      const spread = reach * reach * 2;
+      const points = shape.outline.map(function ([x, y, nx, ny]) {
+        const push = shape.size * Math.exp(-((x - shape.x) ** 2 + (y - shape.y) ** 2) / spread);
+        return [x + nx * push, y + ny * push];
       });
-      let d = '';
-      trace(points, (x, y) => { d = `M${x.toFixed(1)} ${y.toFixed(1)}`; }, (a, b, x, y) => { d += `Q${a.toFixed(1)} ${b.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; });
-      path.setAttribute('d', d + 'Z');
+      path.setAttribute('d', pathOf(points));
+      if (!clipped.length) return;
+      const cut = `path("${pathOf(points.map(([x, y]) => [x + SKIN - shape.edge, y + SKIN - shape.edge]))}")`;
+      clipped.forEach(node => { node.style.clipPath = cut; });
     }
 
-    button.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch') return;
-      const rect = button.getBoundingClientRect();
-      drop.tx = e.clientX - rect.left;
-      drop.ty = e.clientY - rect.top;
-      if (!over && drop.size < 0.2) {
-        drop.x = drop.tx;
-        drop.y = drop.ty;
+    function aim(e) {
+      const rect = area.getBoundingClientRect();
+      shape.tx = (e.clientX - rect.left) * shape.w / rect.width;
+      shape.ty = (e.clientY - rect.top) * shape.h / rect.height;
+      if (shape.size < 0.2) {
+        shape.x = shape.tx;
+        shape.y = shape.ty;
       }
-      over = true;
       wake();
+    }
+
+    area.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      aim(e);
+      shape.over = true;
+      if (skin) {
+        skin.style.setProperty('--mx', shape.tx + SKIN + 'px');
+        skin.style.setProperty('--my', shape.ty + SKIN + 'px');
+      }
     }, { passive: true });
-    button.addEventListener('pointerleave', function () { over = false; wake(); });
+    area.addEventListener('pointerleave', function () { shape.over = false; wake(); });
+    // Un appui, au doigt ou à la souris, fait rebondir la matière
+    area.addEventListener('pointerdown', function (e) {
+      aim(e);
+      shape.speed += size * 9;
+    }, { passive: true });
 
     effects.push(function (dt) {
-      const target = over ? 5 : 0;
-      if (!over && Math.abs(drop.size) < 0.05 && Math.abs(drop.speed) < 0.5) return false;
-      drop.x = ease(drop.x, drop.tx, 9, dt);
-      drop.y = ease(drop.y, drop.ty, 9, dt);
-      // Un ressort très amorti : une seule petite oscillation au retour
-      drop.speed = (drop.speed + (target - drop.size) * 130 * dt) * Math.exp(-dt * 13);
-      drop.size += drop.speed * dt;
+      if (!shape.over && Math.abs(shape.size) < 0.05 && Math.abs(shape.speed) < 0.5) return false;
+      shape.x = ease(shape.x, shape.tx, 9, dt);
+      shape.y = ease(shape.y, shape.ty, 9, dt);
+      spring(shape, shape.over ? size : 0, jelly ? 120 : 130, jelly ? 7.5 : 13, dt);
       draw();
       return true;
     });
 
-    new ResizeObserver(measure).observe(button);
-    measure();
+    shapes.set(el, shape);
+  }
+
+  const softenAll = (selector, options) => document.querySelectorAll(selector).forEach(el => soften(el, options));
+  document.querySelectorAll('.btn, #contact-btn').forEach(button => button.classList.add('liquid-btn'));
+  softenAll('.btn, #contact-btn', { size: 5, reach: 27, line: 2 });
+  softenAll('.navbar a[href^="#"]:not(.navbar-contact-btn)', { size: 4, reach: 24 });
+  softenAll('.social-icons a', { size: 5, reach: 18, line: 2, jelly: true });
+  softenAll('.tool', { size: 4, reach: 26, jelly: true });
+  softenAll('.timeline-content, .method-base > div', { size: 7, reach: 42, line: 1, jelly: true });
+  softenAll('.carousel-section__title', { size: 7, reach: 40, line: 1, jelly: true });
+  softenAll('.method, .stack-group', { size: 10, reach: 80, line: 1, jelly: true, clip: ':scope > .skin' });
+  softenAll('.carousel-card__inner', { size: 9, reach: 52, jelly: true, zone: '.carousel-card', clip: ':scope > .skin, :scope > .carousel-card__image' });
+
+  // Les mesures se font toutes ensemble, puis les tracés : la page n'est calculée qu'une fois
+  const sizes = new ResizeObserver(function (entries) {
+    const changed = entries.map(entry => shapes.get(entry.target));
+    changed.forEach(shape => shape.read());
+    changed.forEach(shape => shape.fit());
   });
+  shapes.forEach((shape, el) => sizes.observe(el));
 });

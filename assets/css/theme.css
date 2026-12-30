@@ -169,7 +169,7 @@ html.has-thumb::-webkit-scrollbar {
 
 .header-water {
   position: absolute;
-  inset: 0 0 -3px;
+  inset: 0 0 -12px;
   z-index: -2;
   pointer-events: none;
 }
@@ -195,10 +195,35 @@ html.has-thumb::-webkit-scrollbar {
   stroke-width: 1.6;
 }
 
+/* Liens : la même matière que les boutons, visible au survol */
+.navbar a .liquid {
+  display: none;
+}
+
 @media (min-width: 1286px) {
-  .navbar a::before {
+  .navbar a {
     border-radius: 3rem;
-    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .navbar a.soft::before {
+    display: none;
+  }
+
+  .navbar a .liquid {
+    display: block;
+    opacity: 0;
+    scale: 0.85;
+    transition: opacity 0.3s ease, scale 0.5s var(--bounce);
+  }
+
+  .navbar a.soft {
+    --fill: rgba(255, 255, 255, 0.5);
+  }
+
+  .navbar a:hover .liquid,
+  .navbar a:focus-visible .liquid {
+    opacity: 1;
+    scale: 1;
   }
 }
 
@@ -278,6 +303,20 @@ html.has-thumb::-webkit-scrollbar {
   color: var(--secondary-color);
 }
 
+.social-icons a.soft,
+.social-icons a.soft:hover {
+  --line: var(--secondary-color);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.social-icons a.soft:hover {
+  --fill: var(--ink);
+  --line: var(--ink);
+  color: #fff;
+}
+
 .btn-group {
   align-items: center;
 }
@@ -292,12 +331,74 @@ html.has-thumb::-webkit-scrollbar {
   }
 }
 
-/* Boutons liquides : waves.js dessine leur contour en SVG */
+/* ========== MATIÈRE MOLLE ========== */
+/* waves.js dessine le contour de ces éléments, qui se gonfle vers le curseur.
+   --fill et --line donnent la couleur du fond et du trait. */
+.soft {
+  --fill: transparent;
+  --line: transparent;
+  position: relative;
+  isolation: isolate;
+}
+
+.liquid {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.liquid path {
+  fill: var(--fill);
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+/* Fond en dégradé : une couche plus grande que le bloc, découpée par le contour */
+.skin {
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  background: var(--skin);
+  pointer-events: none;
+}
+
+/* Le petit rebond commun à tout ce qui se soulève ou s'enfonce */
+:root {
+  --bounce: cubic-bezier(0.34, 1.8, 0.5, 1);
+}
+
+.liquid-btn,
+.social-icons a.soft {
+  transition: scale 0.5s var(--bounce), color 0.3s ease;
+}
+
+.liquid-btn:active,
+.social-icons a.soft:active {
+  scale: 0.95;
+}
+
+.liquid-btn .liquid path,
+.social-icons .liquid path {
+  stroke-width: 2;
+}
+
+/* Un bloc qui se soulève reste sous la souris : la zone sensible descend avec le vide qu'il laisse */
+.timeline-content.soft:hover::after,
+.method.soft:hover::after,
+.tool.soft:hover::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 -9px;
+}
+
+/* Boutons */
 .liquid-btn {
   --fill: var(--ink);
   --line: var(--ink);
-  position: relative;
-  isolation: isolate;
 }
 
 .liquid-btn,
@@ -309,24 +410,6 @@ html.has-thumb::-webkit-scrollbar {
   box-shadow: none;
   color: #fff;
   transform: none;
-}
-
-.liquid {
-  position: absolute;
-  top: -2px;
-  left: -2px;
-  z-index: -1;
-  width: calc(100% + 4px);
-  height: calc(100% + 4px);
-  overflow: visible;
-  pointer-events: none;
-}
-
-.liquid path {
-  fill: var(--fill);
-  stroke: var(--line);
-  stroke-width: 2;
-  transition: fill 0.3s ease, stroke 0.3s ease;
 }
 
 .btn.liquid-btn:not(.btn--ghost) .liquid {
@@ -368,6 +451,23 @@ html.has-thumb::-webkit-scrollbar {
   --fill: var(--ink);
   --line: var(--ink);
   color: #fff;
+}
+
+/* Le contour de la photo suit les ondes (waves.js). La photo est agrandie de 6 %
+   pour pouvoir se gonfler ; son halo est donc dessiné à part. */
+.home-img.is-soft > img {
+  scale: 1.06;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home-img.is-soft::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  z-index: -1;
+  border-radius: 50%;
+  box-shadow: 0 0 25px var(--main-color), 0 0 50px var(--main-color), 0 0 100px var(--main-color);
 }
 
 /* Logos en orbite autour du portrait */
@@ -438,6 +538,27 @@ html.has-thumb::-webkit-scrollbar {
   border-color: rgba(255, 255, 255, 0.3);
 }
 
+.timeline-content.soft,
+.timeline-content.soft:hover {
+  --fill: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.35);
+  border-color: transparent;
+  background: none;
+  transform: none;
+}
+
+/* Au survol, le bloc se soulève et son ombre s'étale derrière lui */
+.timeline-content.soft,
+.method.soft {
+  transition: translate 0.5s var(--bounce), box-shadow 0.4s ease;
+}
+
+.timeline-content.soft:hover {
+  --fill: rgba(255, 255, 255, 0.2);
+  translate: 0 -7px;
+  box-shadow: 0 26px 44px -10px rgba(45, 62, 74, 0.45);
+}
+
 .timeline-year {
   font-size: 1.3rem;
   color: var(--ink);
@@ -452,6 +573,12 @@ html.has-thumb::-webkit-scrollbar {
   background: rgba(255, 255, 255, 0.82);
   border-color: #fff;
   box-shadow: var(--lift);
+}
+
+.timeline-now .timeline-content.soft,
+.timeline-now .timeline-content.soft:hover {
+  --fill: rgba(255, 255, 255, 0.85);
+  --line: #fff;
 }
 
 .timeline-now h3,
@@ -493,44 +620,13 @@ html.has-thumb::-webkit-scrollbar {
   border: 1px solid var(--glass-line);
   background: linear-gradient(160deg, rgba(127, 155, 160, 0.92), rgba(121, 138, 163, 0.82));
   box-shadow: var(--lift);
-  overflow: hidden;
 }
 
-/* Reflet sous la souris, commun à tous les blocs (position donnée par script.js) */
-.lit {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, var(--glow, 0.3)), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-
-:hover > .lit {
-  opacity: 1;
-}
-
-.stack-group > :not(.lit),
-.method > :not(.lit),
-.timeline-content > :not(.lit) {
-  position: relative;
-}
-
-.method {
-  --glow: 0.16;
-}
-
-.carousel-card__inner {
-  --glow: 0.24;
-}
-
-.timeline-content {
-  position: relative;
-}
-
-.timeline-now .timeline-content {
-  --glow: 0.9;
+.stack-group.soft {
+  --skin: linear-gradient(160deg, rgba(127, 155, 160, 0.92), rgba(121, 138, 163, 0.82));
+  --line: var(--glass-line);
+  border-color: transparent;
+  background: none;
 }
 
 .stack-group header {
@@ -572,6 +668,31 @@ html.has-thumb::-webkit-scrollbar {
     linear-gradient(150deg, #2d3035, #434b5a);
   box-shadow: var(--lift);
   color: #fff;
+}
+
+.method.soft {
+  --skin: radial-gradient(60% 120% at 100% 0%, rgba(127, 155, 160, 0.45), transparent 70%),
+    linear-gradient(150deg, #2d3035, #434b5a);
+  background: none;
+}
+
+/* Reflet très léger sous la souris, sur le fond seulement : le texte ne change pas */
+.method > .skin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.07), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.method:hover > .skin::after {
+  opacity: 1;
+}
+
+.method.soft:hover {
+  translate: 0 -4px;
+  box-shadow: 0 30px 60px -12px rgba(45, 62, 74, 0.45);
 }
 
 .method header {
@@ -677,6 +798,17 @@ html.has-thumb::-webkit-scrollbar {
   background: rgba(190, 206, 222, 0.1);
 }
 
+.method-base > div.soft {
+  --fill: rgba(190, 206, 222, 0.1);
+  --line: rgba(190, 206, 222, 0.28);
+  border-color: transparent;
+  background: none;
+}
+
+.method-base > div.soft:hover {
+  --fill: rgba(190, 206, 222, 0.16);
+}
+
 .method-base dt {
   font-size: 2rem;
   font-weight: 700;
@@ -734,8 +866,35 @@ html.has-thumb::-webkit-scrollbar {
   grid-column: span 3;
 }
 
+@media (min-width: 1286px) {
+  .stack {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@media (min-width: 1001px) {
+  .tools--but {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tools--but .tool:nth-child(n) {
+    grid-column: auto;
+  }
+}
+
+/* Création : de petits badges sur une ligne, rangés par métier */
 .tools--rows {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.tools-group .tools-label {
+  margin-bottom: 0.9rem;
+}
+
+.stack-group--crea {
+  justify-content: space-between;
 }
 
 .tool {
@@ -767,6 +926,16 @@ html.has-thumb::-webkit-scrollbar {
   box-shadow: 0 12px 26px -8px var(--c);
 }
 
+.tool.soft,
+.tool.soft:hover {
+  --fill: rgba(255, 255, 255, 0.8);
+  background: none;
+}
+
+.tool.soft:hover {
+  --fill: #fff;
+}
+
 .tool:hover img,
 .tool:hover > i {
   transform: scale(1.14) rotate(-5deg);
@@ -775,9 +944,25 @@ html.has-thumb::-webkit-scrollbar {
 .tool--row {
   flex-direction: row;
   justify-content: flex-start;
-  gap: 1.3rem;
-  padding: 1.3rem;
+  gap: 1.1rem;
+  padding: 0.7rem 1.6rem 0.7rem 1rem;
+  border-radius: 1.8rem;
   text-align: left;
+}
+
+.tool--row > div {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1.2rem;
+}
+
+.tool--row img {
+  flex-shrink: 0;
+  width: 3.2rem;
+  height: 3.2rem;
 }
 
 .tool--row > i {
@@ -881,6 +1066,8 @@ html.has-thumb::-webkit-scrollbar {
 
 /* La face arrière des cartes ne doit pas apparaître en miroir */
 .carousel-card__inner,
+.carousel-card__inner > .skin,
+.carousel-card__inner > .liquid,
 .carousel-card__image,
 .carousel-card__content,
 .carousel-card__btn {
@@ -895,6 +1082,39 @@ html.has-thumb::-webkit-scrollbar {
 .carousel-card__content {
   padding: 1.8rem 2.2rem 2rem;
   background: linear-gradient(170deg, #86a2a7, #728d95);
+}
+
+/* Carte molle : l'image et le fond débordent un peu, waves.js les découpe ensemble */
+.carousel-card__inner.soft {
+  --skin: linear-gradient(170deg, #86a2a7, #728d95);
+  isolation: auto; /* Garde la profondeur 3D du bouton */
+  background: none;
+}
+
+.carousel-card__inner.soft > .skin {
+  z-index: 0;
+}
+
+.soft > .carousel-card__image {
+  margin: -14px -14px 0;
+  border-radius: 0;
+}
+
+.carousel-card:hover .soft > .carousel-card__image img {
+  transform: scale(1.03);
+}
+
+.soft > .carousel-card__content {
+  position: relative;
+  background: none;
+}
+
+.carousel-section__title.soft {
+  --fill: rgba(255, 255, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.3);
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .carousel-card__tags {
@@ -1254,26 +1474,14 @@ button:focus-visible,
   }
 }
 
-/* Deux blocs côte à côte sur un écran moyen : les noms longs ont besoin de place */
+/* Écran moyen : les blocs prennent toute la largeur, les badges se mettent par deux */
 @media (min-width: 1001px) and (max-width: 1285px) {
-  .tools--projet {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .stack {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .tools--projet .tool {
-    grid-column: span 2;
-  }
-
-  .tools--projet .tool:nth-child(n + 7) {
-    grid-column: span 3;
-  }
-
-  .tools--but .tool:nth-child(n) {
-    grid-column: span 3;
-  }
-
-  .tools--but .tool:last-child {
-    grid-column: 1 / -1;
+  .tools--rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

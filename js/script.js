@@ -131,19 +131,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (document.readyState === 'complete') loadRemainingImages();
   else window.addEventListener('load', loadRemainingImages);
 
-  // ========== REFLET QUI SUIT LA SOURIS SUR LES BLOCS ==========
-  document.querySelectorAll('.stack-group, .method, .timeline-content, .carousel-card__inner').forEach(function (block) {
-    const light = document.createElement('span');
-    light.className = 'lit';
-    light.setAttribute('aria-hidden', 'true');
-    block.append(light);
-    block.addEventListener('pointermove', function (e) {
-      const rect = block.getBoundingClientRect();
-      light.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-      light.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-    }, { passive: true });
-  });
-
   // ========== BARRE DE DÉFILEMENT FLOTTANTE ==========
   // Seulement à la souris : au doigt, le téléphone affiche déjà la sienne
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
