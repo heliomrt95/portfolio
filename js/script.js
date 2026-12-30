@@ -35,7 +35,9 @@ document.addEventListener('DOMContentLoaded', function () {
     void overlay.offsetHeight; // Déclenche un recalcul des styles
     form.classList.add('show');
     overlay.classList.add('show'); // Ajoute la classe pour afficher le fond flou
+    setStatus('');
     disableScroll(); // Désactive le scroll
+    form.elements.name.focus({ preventScroll: true });
   }
 
   // Fonction pour masquer le formulaire
@@ -89,19 +91,70 @@ if (carouselContactBtn) {
     hideForm();
   });
 
-  // Masque le formulaire après l'envoi
-  document.getElementById('contact-form').addEventListener('submit', function (e) {
-    e.preventDefault();
+  // ========== ENVOI DU FORMULAIRE ==========
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = form.querySelector('[type="submit"]');
 
-    emailjs.sendForm('service_jb956ot', 'template_clhib1b', this)
+  function setStatus(text, type) {
+    formStatus.textContent = text;
+    formStatus.dataset.type = type || '';
+  }
+
+  // Si l'envoi échoue, on propose un email déjà rempli : le message n'est jamais perdu
+  function showMailFallback() {
+    const data = new FormData(form);
+    const link = document.createElement('a');
+    link.href = 'mailto:helio.martone13@gmail.com'
+      + '?subject=' + encodeURIComponent('Message de ' + data.get('name') + ' (portfolio)')
+      + '&body=' + encodeURIComponent(data.get('message'));
+    link.textContent = 'Ouvrir mon message dans ma boîte mail';
+    setStatus("L'envoi n'a pas fonctionné. ", 'error');
+    formStatus.appendChild(link);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    setStatus('Envoi en cours…');
+
+    // emailjs peut manquer si le CDN est bloqué
+    Promise.resolve()
+      .then(() => emailjs.sendForm('service_jb956ot', 'template_clhib1b', form))
       .then(function () {
-        hideForm(); // Masque le formulaire après l'envoi
-        form.reset(); // Réinitialise les champs du formulaire
-      }, function (error) {
-        alert('Une erreur s\'est produit\e : ' + error.text); // Affiche une alerte uniquement en cas d'erreur
-});
- });
-  
+        form.reset();
+        setStatus('Merci, votre message est bien envoyé !', 'success');
+        setTimeout(function () {
+          if (form.classList.contains('show')) hideForm();
+        }, 2500);
+      })
+      .catch(function (error) {
+        console.error('EmailJS :', error);
+        showMailFallback();
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+      });
+  });
+
+  // ========== ÂGE ET ANNÉE AUTOMATIQUES ==========
+  // Né le 26 mars 2007 : l'âge augmente de 1 chaque 26 mars
+  function getAge(today) {
+    const hadBirthday = today.getMonth() > 2 || (today.getMonth() === 2 && today.getDate() >= 26);
+    return today.getFullYear() - 2007 - (hadBirthday ? 0 : 1);
+  }
+  window.getAge = getAge;
+  document.getElementById('age').textContent = getAge(new Date());
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ========== REFLET QUI SUIT LA SOURIS SUR LES BLOCS ==========
+  document.querySelectorAll('.stack-group').forEach(function (group) {
+    group.addEventListener('pointermove', function (e) {
+      const rect = group.getBoundingClientRect();
+      group.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      group.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    });
+  });
+
   // Fonction pour afficher le menu
   function showMenu() {
     menuIcon.classList.add('bx-x'); // Change l'icône en croix
@@ -162,6 +215,7 @@ if (carouselContactBtn) {
 
   // Fermer le menu avec la touche Escape
   document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && form.classList.contains('show')) hideForm();
     if (e.key === 'Escape' && navbar.classList.contains('active')) {
       hideMenu();
     }

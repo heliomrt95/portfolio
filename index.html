@@ -12,18 +12,18 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>Helio Martone — Développeur Web | Portfolio</title>
-  <meta name="description" content="Portfolio de Helio Martone, jeune développeur web de 18 ans en BUT MMI. Découvrez mes projets web, mes créations multimédia et mon parcours." />
+  <meta name="description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
   <link rel="canonical" href="https://heliomrt95.github.io/portfolio/" />
 
   <!-- Open Graph / réseaux sociaux -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Helio Martone — Développeur Web" />
-  <meta property="og:description" content="Portfolio de Helio Martone, jeune développeur web en BUT MMI. Projets web, créations multimédia et parcours." />
+  <meta property="og:description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
   <meta property="og:url" content="https://heliomrt95.github.io/portfolio/" />
   <meta property="og:image" content="https://heliomrt95.github.io/portfolio/assets/img/image2.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Helio Martone — Développeur Web" />
-  <meta name="twitter:description" content="Portfolio de Helio Martone, jeune développeur web en BUT MMI. Projets web, créations multimédia et parcours." />
+  <meta name="twitter:description" content="Portfolio de Helio Martone, développeur web en alternance chez SIPify et étudiant en BUT MMI. Sites pour de vrais clients, créations multimédia et parcours." />
   <meta name="twitter:image" content="https://heliomrt95.github.io/portfolio/assets/img/image2.webp" />
 
   <!-- Preload ressources critiques -->
@@ -31,6 +31,7 @@
   
   <link rel="stylesheet" href="assets/css/style.css" />
   <link rel="stylesheet" href="assets/css/carousel.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="icon" type="image/png" href="assets/img/icon.png">
@@ -183,10 +184,18 @@
     </div>
   </div>
 
-  <form id="contact-form" method="post">
-    <input type="text" name="name" placeholder="Votre nom" aria-label="Votre nom" required>
-    <input type="email" name="email" placeholder="Votre email" aria-label="Votre email" required>
-    <textarea name="message" placeholder="Votre message" aria-label="Votre message" required></textarea>
+  <form id="contact-form" role="dialog" aria-modal="true" aria-labelledby="contact-form-title">
+    <div class="form-head">
+      <h2 id="contact-form-title">Écrivez-moi</h2>
+      <p>Un projet, une question ? Je vous réponds par email.</p>
+    </div>
+    <label for="contact-name">Votre nom</label>
+    <input type="text" id="contact-name" name="name" autocomplete="name" required>
+    <label for="contact-email">Votre email</label>
+    <input type="email" id="contact-email" name="email" autocomplete="email" required>
+    <label for="contact-message">Votre message</label>
+    <textarea id="contact-message" name="message" required></textarea>
+    <p class="form-status" id="form-status" role="status"></p>
     <div class="form-buttons">
       <button type="submit">Envoyer</button>
       <button type="button" id="cancel-form-btn">Annuler</button>
@@ -222,40 +231,38 @@
 
   <section class="home" id="home">
     <div class="home-content">
+      <p class="status-pill"><i class="status-pill__dot"></i> En alternance chez SIPify</p>
       <h1>Bonjour ! <br>moi c'est <span>Helio</span></h1>
-      <h3>
-        je souhaiterai devenir <span>Developpeur Web</span>
-      </h3>
-      <p>
-        Jeune de 18 ans et passionné d'informatique depuis toujours, je nourris depuis mes 11 ans le rêve de devenir
-        développeur web. Cette passion s'est traduite par la réalisation de divers sites web pour des amis et des
-        projets personnels, me permettant d'expérimenter et de perfectionner mes compétences. </p>
+      <h3>Développeur <span>Web</span></h3>
+      <p class="home-intro">
+        J'ai <strong><!-- calculé dans script.js : +1 chaque 26 mars --><b id="age">19</b> ans</strong> et je suis passionné d'informatique depuis toujours.
+        À 11 ans, je rêvais déjà de devenir développeur web. Aujourd'hui, je développe des logiciels en alternance,
+        j'étudie en BUT MMI à Bordeaux et je crée des sites pour de vrais clients.
+      </p>
 
       <div class="social-icons">
-        <a href="mailto:helio.martone13@gmail.com" target="_blank">
-          <i class="bx bxs-envelope"></i>
-        </a>
-
-        <a href="https://wa.me/33645407273" target="_blank">
-          <i class="bx bxl-whatsapp"></i>
-        </a>
-
-        <a href="tel:+33645407273" target="_blank">
-          <i class="bx bxs-phone"></i>
-        </a>
-
-        <a href="https://www.instagram.com/helio_mrt/" target="_blank">
-          <i class="bx bxl-instagram-alt"></i>
-        </a>
-
+        <a href="mailto:helio.martone13@gmail.com" aria-label="M'écrire un email"><i class="bx bxs-envelope"></i></a>
+        <a href="https://wa.me/33645407273" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bx bxl-whatsapp"></i></a>
+        <a href="tel:+33645407273" aria-label="M'appeler"><i class="bx bxs-phone"></i></a>
+        <a href="https://www.instagram.com/helio_mrt/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bx bxl-instagram-alt"></i></a>
+        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
       </div>
       <div class="btn-group">
-        <a href="#" class="btn" id="show-form-btn">M'écrire</a>
+        <a href="#projects" class="btn">Voir mes projets</a>
+        <a href="#" class="btn btn--ghost" id="show-form-btn">M'écrire</a>
       </div>
     </div>
 
     <div class="home-img">
       <img src="assets/img/image2.webp" alt="Photo de Helio" decoding="async" fetchpriority="high">
+      <div class="orbit" aria-hidden="true">
+        <div class="orbit__arm" style="--a:0deg"><div class="orbit__logo"><img src="assets/img/logos/nextdotjs.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:60deg"><div class="orbit__logo"><img src="assets/img/logos/photoshop.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:120deg"><div class="orbit__logo"><img src="assets/img/logos/typescript.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:180deg"><div class="orbit__logo"><img src="assets/img/logos/unity.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:240deg"><div class="orbit__logo"><img src="assets/img/logos/react.svg" alt=""></div></div>
+        <div class="orbit__arm" style="--a:300deg"><div class="orbit__logo"><img src="assets/img/logos/after-effects.svg" alt=""></div></div>
+      </div>
     </div>
 
   </section>
@@ -264,7 +271,7 @@
 
     <div class="about-content scroll-reveal fade-in-up">
       <h2>Mon <span>Parcours</span></h2>
-      <p>Dès le brevet des collèges, j’ai orienté mon parcours vers les technologies en présentant à l’oral un sujet sur l’ingénierie robotique. Cette curiosité m’a conduit en STI2D, où j’ai mené plusieurs projets web, développant à la fois des compétences techniques et une approche créative du numérique. Aujourd’hui en BUT Métiers du Multimédia et de l’Internet (MMI), je consolide ces acquis à travers des projets mêlant développement, design et création multimédia. Ambitieux et curieux, je projette de poursuivre mes études vers un master, afin d’approfondir et de spécialiser encore davantage mon parcours.</p>
+      <p>Tout a commencé au brevet, avec un oral sur l'ingénierie robotique. Cette curiosité m'a mené en STI2D, où j'ai construit mes premiers projets web, puis en BUT Métiers du Multimédia et de l'Internet, où je mêle développement, design et création multimédia. Depuis cette année, je mets tout ça en pratique en entreprise.</p>
       
       <div class="timeline">
         <div class="timeline-item scroll-reveal fade-in-left">
@@ -294,12 +301,13 @@
           </div>
         </div>
         
-        <div class="timeline-item timeline-future scroll-reveal fade-in-right">
+        <div class="timeline-item timeline-now scroll-reveal fade-in-right">
           <div class="timeline-dot pulse"></div>
           <div class="timeline-content">
-            <span class="timeline-year">2028 - ?</span>
-            <h3>La suite</h3>
-            <p>L'aventure continue</p>
+            <span class="timeline-year">2026 · En ce moment</span>
+            <h3>Alternance chez SIPify</h3>
+            <p>Développement de logiciels pour la téléphonie d'entreprise, après un premier stage dans l'équipe</p>
+            <a href="https://sipify.fr/" target="_blank" rel="noopener">sipify.fr <i class='bx bx-right-arrow-alt'></i></a>
           </div>
         </div>
       </div>
@@ -311,44 +319,63 @@
 
     <h2 class="heading scroll-reveal fade-in-up"><span>Compétences</span></h2>
 
-    <div class="services-container">
+    <div class="stack">
 
-      <div class="service-box scroll-reveal fade-in-up">
-        <div class="service-info">
-          <h3>Developpement Web</h3>
-          <p class="service-subtitle"><em>HTML, CSS, JavaScript, PHP</em></p>
-          <p>Je crée des sites web interactifs et responsives en utilisant HTML, CSS et JavaScript, en privilégiant la fonctionnalité et l'expérience utilisateur.</p>
-          <a href="#projects" class="btn service-btn">Voir Les Projets</a>
-        </div>
-      </div>
-
-      <div class="service-box scroll-reveal fade-in-up">
-        <div class="service-info">
-          <h3>Production Musicale</h3>
-          <p class="service-subtitle"><em>FL Studio, Serato DJ</em></p>
-          <p>Je compose des productions originales, des remix et des musiques pour des films sur FL Studio, en travaillant la composition, l'ambiance et le sound design pour accompagner l'image et renforcer l'émotion.</p>
-          <div class="service-icons">
-            <a href="https://soundcloud.com/helio-martone" target="_blank" class="service-icon-btn"><i class='bx bxl-soundcloud'></i></a>
-            <a href="https://untitled.stream/library/project/173FBCogsdkCQIKmb2FdM" target="_blank" class="service-icon-btn"><i class='bx bx-link'></i></a>
+      <article class="stack-group stack-group--dev scroll-reveal fade-in-up">
+        <header>
+          <i class='bx bx-code-alt'></i>
+          <div>
+            <h3>Développement</h3>
+            <p>Du site vitrine à l'application complète, avec base de données et espace d'administration.</p>
           </div>
-        </div>
-      </div>
+        </header>
+        <ul class="tools">
+          <li class="tool" style="--c:#e44d26"><img src="assets/img/logos/html5.svg" alt="" loading="lazy" width="44" height="44"><span>HTML</span></li>
+          <li class="tool" style="--c:#1572b6"><img src="assets/img/logos/css3.svg" alt="" loading="lazy" width="44" height="44"><span>CSS</span></li>
+          <li class="tool" style="--c:#f0db4f"><img src="assets/img/logos/javascript.svg" alt="" loading="lazy" width="44" height="44"><span>JavaScript</span></li>
+          <li class="tool" style="--c:#3178c6"><img src="assets/img/logos/typescript.svg" alt="" loading="lazy" width="44" height="44"><span>TypeScript</span></li>
+          <li class="tool" style="--c:#61dafb"><img src="assets/img/logos/react.svg" alt="" loading="lazy" width="44" height="44"><span>React</span></li>
+          <li class="tool" style="--c:#111318"><img src="assets/img/logos/nextdotjs.svg" alt="" loading="lazy" width="44" height="44"><span>Next.js</span></li>
+          <li class="tool" style="--c:#38bdf8"><img src="assets/img/logos/tailwindcss.svg" alt="" loading="lazy" width="44" height="44"><span>Tailwind</span></li>
+          <li class="tool" style="--c:#6181b6"><img src="assets/img/logos/php.svg" alt="" loading="lazy" width="44" height="44"><span>PHP</span></li>
+          <li class="tool" style="--c:#336791"><img src="assets/img/logos/postgresql.svg" alt="" loading="lazy" width="44" height="44"><span>PostgreSQL</span></li>
+          <li class="tool" style="--c:#f34f29"><img src="assets/img/logos/git.svg" alt="" loading="lazy" width="44" height="44"><span>Git</span></li>
+          <li class="tool" style="--c:#68217a"><img src="assets/img/logos/csharp.svg" alt="" loading="lazy" width="44" height="44"><span>C#</span></li>
+          <li class="tool" style="--c:#111318"><img src="assets/img/logos/unity.svg" alt="" loading="lazy" width="44" height="44"><span>Unity</span></li>
+        </ul>
+        <a href="#projects" class="btn stack-btn">Voir les sites</a>
+      </article>
 
-      <div class="service-box scroll-reveal fade-in-up">
-        <div class="service-info">
-          <h3>Création Numérique</h3>
-          <p class="service-subtitle"><em>montage vidéo, audio, graphisme</em></p>
-          <p>Je conçois et édite des contenus vidéo, audio et graphiques, pour des projets créatifs et immersifs.</p>
-          <a href="#creation-numerique" class="btn service-btn">Voir Les Projets</a>
+      <article class="stack-group stack-group--crea scroll-reveal fade-in-up">
+        <header>
+          <i class='bx bxs-palette'></i>
+          <div>
+            <h3>Création</h3>
+            <p>Image, vidéo et son, pour des projets d'études et personnels.</p>
+          </div>
+        </header>
+        <ul class="tools tools--rows">
+          <li class="tool tool--row" style="--c:#31a8ff"><img src="assets/img/logos/photoshop.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Photoshop</strong><small>Affiches et retouche</small></div></li>
+          <li class="tool tool--row" style="--c:#ff9a00"><img src="assets/img/logos/illustrator.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Illustrator</strong><small>Affiches, dont un projet Garorock</small></div></li>
+          <li class="tool tool--row" style="--c:#9999ff"><img src="assets/img/logos/premiere-pro.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Premiere Pro</strong><small>Montage et courts-métrages</small></div></li>
+          <li class="tool tool--row" style="--c:#9999ff"><img src="assets/img/logos/after-effects.svg" alt="" loading="lazy" width="44" height="44"><div><strong>After Effects</strong><small>Motion design</small></div></li>
+          <li class="tool tool--row" style="--c:#31a8ff"><img src="assets/img/logos/lightroom.svg" alt="" loading="lazy" width="44" height="44"><div><strong>Lightroom</strong><small>Photographie</small></div></li>
+          <li class="tool tool--row" style="--c:#ff8a3d"><i class='bx bxs-music'></i><div><strong>FL Studio</strong><small>Composition, remix, musiques de film</small></div></li>
+          <li class="tool tool--row" style="--c:#2d3035"><i class='bx bxs-disc'></i><div><strong>Serato DJ</strong><small>Mix</small></div></li>
+        </ul>
+        <div class="stack-links">
+          <a href="#creation-numerique" class="btn stack-btn">Voir les créations</a>
+          <a href="https://soundcloud.com/helio-martone" target="_blank" rel="noopener" class="stack-icon" aria-label="Écouter sur SoundCloud"><i class='bx bxl-soundcloud'></i></a>
+          <a href="https://untitled.stream/library/project/173FBCogsdkCQIKmb2FdM" target="_blank" rel="noopener" class="stack-icon" aria-label="Écouter sur Untitled"><i class='bx bx-headphone'></i></a>
         </div>
-      </div>
+      </article>
 
     </div>
   </section>
 
   <!-- ========================================
        SECTION PROJETS : DÉVELOPPEMENT WEB
-       Carrousel 3D avec 6 cartes de projets
+       Carrousel 3D, du projet le plus complet aux premiers sites
        ======================================== -->
   <section class="carousel-section carousel-section--dev" id="projects">
 
@@ -367,110 +394,178 @@
       
       <!-- Wrapper 3D pour la rotation -->
       <div class="carousel-3d">
-        
-        <!-- Carte Projet 1 -->
-        <article class="carousel-card" data-index="0" data-type="site" data-link="https://heliomrt95.github.io/japan-website/">
-          <div class="carousel-card__inner">
-            <div class="carousel-card__image">
-              <img src="assets/img/jap.webp" loading="eager" decoding="async" alt="Japan Website">
-            </div>
-            <div class="carousel-card__content">
-              <h3 class="carousel-card__title">Japan Website</h3>
-              <p class="carousel-card__description">
-                Site culturel sur le Japon — traditions, gastronomie et lieux emblématiques.
-              </p>
-              <a href="https://heliomrt95.github.io/japan-website/" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
-              </a>
-            </div>
-          </div>
-        </article>
 
-        <!-- Carte Projet 2 -->
-        <article class="carousel-card" data-index="1" data-type="site" data-link="https://heliomrt95.github.io/one-piece-website/">
+        <article class="carousel-card" data-index="0" data-type="site" data-link="https://levriers-du-sud.org/">
           <div class="carousel-card__inner">
             <div class="carousel-card__image">
-              <img src="assets/img/one-piece.webp" loading="eager" decoding="async" alt="One Piece Website">
+              <img src="assets/img/lds.webp" loading="eager" decoding="async" alt="Page d'accueil du site Lévriers du Sud">
             </div>
             <div class="carousel-card__content">
-              <h3 class="carousel-card__title">One Piece Website</h3>
-              <p class="carousel-card__description">
-                Site fan interactif sur One Piece présentant personnages et épisodes.
-              </p>
-              <a href="https://heliomrt95.github.io/one-piece-website/" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Carte Projet 3 -->
-        <article class="carousel-card" data-index="2" data-type="site" data-link="https://heliomrt95.github.io/museummi/">
-          <div class="carousel-card__inner">
-            <div class="carousel-card__image">
-              <img src="assets/img/museum.webp" loading="eager" decoding="async" alt="Museum de Bordeaux">
-            </div>
-            <div class="carousel-card__content">
-              <h3 class="carousel-card__title">Museum de Bordeaux</h3>
-              <p class="carousel-card__description">
-                Site pour le Muséum de Bordeaux, axé sur contenu culturel.
-              </p>
-              <a href="https://heliomrt95.github.io/museummi/" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Carte Projet 4 -->
-        <article class="carousel-card" data-index="3" data-type="site" data-link="https://blogart-groupe-3.onrender.com/index.php">
-          <div class="carousel-card__inner">
-            <div class="carousel-card__image">
-              <img src="assets/img/leke.webp" loading="eager" decoding="async" alt="BlogArt">
-            </div>
-            <div class="carousel-card__content">
-              <h3 class="carousel-card__title">BlogArt</h3>
-              <p class="carousel-card__description">
-                Blog artistique réalisé en cours de MMI — partage et découverte d'œuvres.
-              </p>
-              <a href="https://blogart-groupe-3.onrender.com/index.php" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Carte Projet 5 -->
-        <article class="carousel-card" data-index="4" data-type="site" data-link="https://victoire-ruddy.vercel.app/">
-          <div class="carousel-card__inner">
-            <div class="carousel-card__image">
-              <img src="assets/img/victoires.webp" loading="eager" decoding="async" alt="Victoires de la Musique">
-            </div>
-            <div class="carousel-card__content">
-              <h3 class="carousel-card__title carousel-card__title--compact">Victoires de la Musique</h3>
-              <p class="carousel-card__description">
-                Projet MMI — rebranding du site officiel des Victoires de la Musique.
-              </p>
-              <a href="https://victoire-ruddy.vercel.app/" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
-              </a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Carte Projet 6 -->
-        <article class="carousel-card" data-index="5" data-type="site" data-link="https://levriers-du-sud.vercel.app/">
-          <div class="carousel-card__inner">
-            <div class="carousel-card__image">
-              <img src="assets/img/lds.webp" loading="eager" decoding="async" alt="Lévriers du Sud">
-            </div>
-            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Association</li><li>Next.js</li><li>PostgreSQL</li></ul>
               <h3 class="carousel-card__title">Lévriers du Sud</h3>
-              <p class="carousel-card__description">
-                Refonte complète du site de l'association de sauvetage de lévriers.
-              </p>
-              <a href="https://levriers-du-sud.org/" target="_blank" class="carousel-card__btn">
-                Voir le projet <i class='bx bx-right-arrow-alt'></i>
+              <p class="carousel-card__description">Le site complet d'une association : adoptions, boutique, dons et administration.</p>
+              <a href="https://levriers-du-sud.org/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="1" data-type="site" data-link="https://sipify.fr/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/sipify.webp" loading="eager" decoding="async" alt="Page d'accueil du site SIPify Labs">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Alternance</li><li>React</li><li>TypeScript</li></ul>
+              <h3 class="carousel-card__title">SIPify Labs</h3>
+              <p class="carousel-card__description">Le site de mon entreprise, mis à jour pendant mon stage puis mon alternance.</p>
+              <a href="https://sipify.fr/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="2" data-type="site" data-link="https://vtcbisca.com/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/chauffeur-prive.webp" loading="eager" decoding="async" alt="Page d'accueil du site Chauffeur Privé">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Client</li><li>Next.js</li><li>Tailwind</li></ul>
+              <h3 class="carousel-card__title">Chauffeur Privé</h3>
+              <p class="carousel-card__description">Le site bilingue d'un chauffeur VTC de Biscarrosse, avec contact et tarifs.</p>
+              <a href="https://vtcbisca.com/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="3" data-type="site" data-link="https://mamlittlenest.fr/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/little-nest.webp" loading="eager" decoding="async" alt="Page d'accueil du site MAM Little Nest">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Client</li><li>HTML / CSS</li><li>JavaScript</li></ul>
+              <h3 class="carousel-card__title">MAM Little Nest</h3>
+              <p class="carousel-card__description">Le site d'une maison d'assistantes maternelles bilingue à Biscarrosse.</p>
+              <a href="https://mamlittlenest.fr/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="4" data-type="site" data-link="https://moonacieserenatadautore.com/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/serenata-dautore.webp" loading="eager" decoding="async" alt="Page d'accueil du site Serenata d'Autore">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Client</li><li>HTML / CSS</li><li>JavaScript</li></ul>
+              <h3 class="carousel-card__title carousel-card__title--compact">Serenata d'Autore</h3>
+              <p class="carousel-card__description">Le site vidéo d'un chanteur de sérénades napolitaines, en italien.</p>
+              <a href="https://moonacieserenatadautore.com/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="5" data-type="site" data-link="https://a-ton-tour-gironde.vercel.app/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/a-ton-tour.webp" loading="eager" decoding="async" alt="Page d'accueil du site À ton tour !">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>BUT MMI</li><li>JavaScript</li><li>Leaflet</li></ul>
+              <h3 class="carousel-card__title">À ton tour !</h3>
+              <p class="carousel-card__description">Maquette étudiante d'une campagne sur la Gironde, avec carte interactive.</p>
+              <a href="https://a-ton-tour-gironde.vercel.app/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="6" data-type="site" data-link="https://victoire-ruddy.vercel.app/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/victoires.webp" loading="eager" decoding="async" alt="Page d'accueil du site Victoires de la Musique">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>BUT MMI</li><li>Rebranding</li></ul>
+              <h3 class="carousel-card__title carousel-card__title--compact">Victoires de la Musique</h3>
+              <p class="carousel-card__description">Projet étudiant : nouvelle identité pour le site de la cérémonie.</p>
+              <a href="https://victoire-ruddy.vercel.app/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="7" data-type="site" data-link="https://blogart-groupe-3.onrender.com/index.php">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/leke.webp" loading="eager" decoding="async" alt="Page d'accueil du site BlogArt">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>BUT MMI</li><li>PHP</li></ul>
+              <h3 class="carousel-card__title">BlogArt</h3>
+              <p class="carousel-card__description">Blog artistique réalisé en groupe, pour partager et découvrir des œuvres.</p>
+              <a href="https://blogart-groupe-3.onrender.com/index.php" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="8" data-type="site" data-link="https://heliomrt95.github.io/museummi/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/museum.webp" loading="eager" decoding="async" alt="Page d'accueil du site Muséum de Bordeaux">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>BUT MMI</li><li>HTML / CSS</li></ul>
+              <h3 class="carousel-card__title carousel-card__title--compact">Muséum de Bordeaux</h3>
+              <p class="carousel-card__description">Site étudiant autour des collections du Muséum de Bordeaux.</p>
+              <a href="https://heliomrt95.github.io/museummi/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="9" data-type="site" data-link="https://heliomrt95.github.io/japan-website/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/jap.webp" loading="eager" decoding="async" alt="Page d'accueil du site Japan Website">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Premiers pas</li><li>0 % IA</li></ul>
+              <h3 class="carousel-card__title">Japan Website</h3>
+              <p class="carousel-card__description">Un de mes tout premiers sites, sur le Japon. Codé sans aucune IA.</p>
+              <a href="https://heliomrt95.github.io/japan-website/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="carousel-card" data-index="10" data-type="site" data-link="https://heliomrt95.github.io/one-piece-website/">
+          <div class="carousel-card__inner">
+            <div class="carousel-card__image">
+              <img src="assets/img/one-piece.webp" loading="eager" decoding="async" alt="Page d'accueil du site One Piece">
+            </div>
+            <div class="carousel-card__content">
+              <ul class="carousel-card__tags"><li>Premiers pas</li><li>0 % IA</li></ul>
+              <h3 class="carousel-card__title">One Piece</h3>
+              <p class="carousel-card__description">Mon site de fan, codé à la main à mes débuts. Là non plus, aucune IA.</p>
+              <a href="https://heliomrt95.github.io/one-piece-website/" target="_blank" rel="noopener" class="carousel-card__btn">
+                Voir le site <i class='bx bx-right-arrow-alt'></i>
               </a>
             </div>
           </div>
@@ -583,7 +678,7 @@
                 </span>
               </div>
               <p class="carousel-card__description">
-                Projet de doublage réalisé dans le cadre de mes études, mêlant, créativité et montage audio.
+                Projet de doublage réalisé dans le cadre de mes études, mêlant créativité et montage audio.
               </p>
               <a class="carousel-card__btn">
                 Voir la vidéo <i class='bx bx-play'></i>
@@ -613,7 +708,7 @@
                 </span>
               </div>
               <p class="carousel-card__description">
-                photographies réalisées lors de divers projets, capturant des ambiances uniques.
+                Photographies réalisées lors de divers projets, capturant des ambiances uniques.
               </p>
               <a class="carousel-card__btn">
                 Voir la galerie <i class='bx bx-images'></i>
@@ -709,27 +804,13 @@
 
   <footer class="footer scroll-reveal fade-in-up">
     <div class="social-icons">
-      <a href="mailto:helio.martone13@gmail.com" target="_blank">
-        <i class="bx bxs-envelope"></i>
-      </a>
-
-      <a href="https://wa.me/33645407273" target="_blank">
-        <i class="bx bxl-whatsapp"></i>
-      </a>
-
-      <a href="tel:+33645407273" target="_blank">
-        <i class="bx bxs-phone"></i>
-      </a>
-
-      <a href="https://www.instagram.com/helio_mrt/" target="_blank">
-        <i class="bx bxl-instagram-alt"></i>
-      </a>
-
-    </div>
+        <a href="mailto:helio.martone13@gmail.com" aria-label="M'écrire un email"><i class="bx bxs-envelope"></i></a>
+        <a href="https://wa.me/33645407273" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bx bxl-whatsapp"></i></a>
+        <a href="tel:+33645407273" aria-label="M'appeler"><i class="bx bxs-phone"></i></a>
+        <a href="https://www.instagram.com/helio_mrt/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bx bxl-instagram-alt"></i></a>
+        <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
+      </div>
     <ul class="list">
-      <li>
-        <a class="FAQ" href="#FAQ">FAQ</a>
-      </li>
       <li>
         <a href="#about">Parcours</a>
       </li>
@@ -741,7 +822,7 @@
       </li>
     </ul>
     <p class="copyright">
-      © 2025 Helio Martone. Tous droits réservés.
+      © <b id="year">2026</b> Helio Martone. Tous droits réservés.
     </p>
   </footer>
 

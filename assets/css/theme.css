@@ -1,0 +1,755 @@
+/* ========================================
+   THÈME : textures, relief et blocs
+   Chargé après style.css et carousel.css.
+   Palette et polices inchangées.
+   ======================================== */
+
+:root {
+  --ink: #2d3035;
+  --glass: rgba(255, 255, 255, 0.22);
+  --glass-line: rgba(255, 255, 255, 0.45);
+  --lift: 0 18px 45px rgba(45, 62, 74, 0.22);
+}
+
+/* ========== TEXTURES ========== */
+/* Grain de papier sur toute la page */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .15 0 0 0 0 .2 0 0 0 0 .25 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.home,
+.about,
+.services {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Courbes de niveau */
+.home::before,
+.services::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../img/texture-lignes.svg") center / cover no-repeat;
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 78%, transparent);
+}
+
+.services::before {
+  transform: scaleX(-1);
+}
+
+/* Lumières qui dérivent lentement */
+.home::after,
+.about::after,
+.services::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  background:
+    radial-gradient(38% 42% at 22% 28%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(36% 44% at 80% 72%, rgba(127, 155, 160, 0.65), transparent 70%);
+  animation: drift 24s ease-in-out infinite alternate;
+  -webkit-mask-image: linear-gradient(180deg, transparent 14%, #000 34%, #000 66%, transparent 86%);
+  mask-image: linear-gradient(180deg, transparent 14%, #000 34%, #000 66%, transparent 86%);
+}
+
+.about::after {
+  background:
+    radial-gradient(34% 40% at 78% 40%, rgba(190, 206, 222, 0.45), transparent 70%),
+    radial-gradient(36% 40% at 18% 62%, rgba(76, 100, 112, 0.4), transparent 70%);
+}
+
+@keyframes drift {
+  from { transform: translate3d(-4%, -3%, 0) scale(1); }
+  to { transform: translate3d(5%, 4%, 0) scale(1.12); }
+}
+
+/* Les sections se fondent l'une dans l'autre */
+.about {
+  background: linear-gradient(180deg, var(--bg-color) 0%, var(--second-bg-color) 22%, var(--second-bg-color) 78%, var(--bg-color) 100%);
+  padding: 14rem 10%;
+}
+
+/* ========== ACCUEIL ========== */
+.home-content h1,
+.about-content h2,
+.heading {
+  text-shadow: 0 6px 24px rgba(76, 83, 97, 0.18);
+}
+
+.home-content h1 span,
+.home-content h3 span,
+.about-content h2 span,
+.heading span {
+  text-shadow: none;
+}
+
+.home {
+  gap: 9rem;
+  padding: 12rem 9% 8rem;
+}
+
+.home-content {
+  max-width: 62rem;
+}
+
+.home-img {
+  flex-shrink: 0;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.8rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 3rem;
+  background: var(--glass);
+  color: var(--ink);
+}
+
+.home-content .status-pill {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.status-pill__dot {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: #2f8f6b;
+  animation: ping 2.2s ease-out infinite;
+}
+
+@keyframes ping {
+  from { box-shadow: 0 0 0 0 rgba(47, 143, 107, 0.6); }
+  to { box-shadow: 0 0 0 12px rgba(47, 143, 107, 0); }
+}
+
+.home-content .home-intro {
+  max-width: 56ch;
+  font-size: 1.6rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.home-intro b {
+  font-weight: inherit;
+}
+
+.home .social-icons a {
+  margin: 2.5rem 0.4rem;
+}
+
+.social-icons a {
+  border-color: var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.btn-group a.btn {
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: var(--lift);
+}
+
+.btn-group a.btn--ghost {
+  background: var(--glass);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+.btn-group a.btn:hover {
+  background: var(--main-color);
+  border-color: var(--main-color);
+  color: #fff;
+  box-shadow: var(--lift);
+}
+
+/* Logos en orbite autour du portrait */
+.orbit {
+  position: absolute;
+  inset: -7%;
+  z-index: 2;
+  pointer-events: none;
+  animation: spin 48s linear infinite;
+}
+
+.orbit__arm {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+
+.orbit__logo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 13%;
+  aspect-ratio: 1;
+  margin-left: -6.5%;
+  animation: counter-spin 48s linear infinite;
+}
+
+.orbit__logo img,
+.home-img .orbit__logo img {
+  width: 100%;
+  height: 100%;
+  padding: 24%;
+  object-fit: contain;
+  border-radius: 30%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--lift);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes counter-spin {
+  from { transform: rotate(calc(-1 * var(--a))); }
+  to { transform: rotate(calc(-1 * var(--a) - 360deg)); }
+}
+
+/* ========== PARCOURS ========== */
+.timeline {
+  overflow: visible;
+}
+
+/* La ligne passe au centre des points */
+@media (min-width: 901px) {
+  .timeline::before {
+    top: calc(2rem + 45px);
+  }
+}
+
+.timeline-content {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.timeline-year {
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.timeline-content p {
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.timeline-now .timeline-content {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: #fff;
+  box-shadow: var(--lift);
+}
+
+.timeline-now h3,
+.timeline-now p {
+  color: var(--ink);
+}
+
+.timeline-now a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 2px solid var(--main-color);
+}
+
+/* ========== COMPÉTENCES ========== */
+.services {
+  padding: 8rem 8%;
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.stack-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 3.5rem;
+  border-radius: 3rem;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(160deg, rgba(127, 155, 160, 0.92), rgba(121, 138, 163, 0.82));
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+
+/* Reflet sous la souris */
+.stack-group::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.3), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.stack-group:hover::before {
+  opacity: 1;
+}
+
+.stack-group > * {
+  position: relative;
+}
+
+.stack-group header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.8rem;
+}
+
+.stack-group header > i {
+  flex-shrink: 0;
+  padding: 1.2rem;
+  border-radius: 1.6rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 3rem;
+}
+
+.stack-group h3 {
+  font-size: 2.8rem;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.stack-group header p {
+  margin-top: 0.4rem;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.tools {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
+  list-style: none;
+}
+
+.tools--rows {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.6rem 0.6rem;
+  border-radius: 1.8rem;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 600;
+  text-align: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.tool img {
+  width: 4.4rem;
+  height: 4.4rem;
+  object-fit: contain;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tool:hover {
+  transform: translateY(-5px);
+  background: #fff;
+  box-shadow: 0 12px 26px -8px var(--c);
+}
+
+.tool:hover img,
+.tool:hover > i {
+  transform: scale(1.14) rotate(-5deg);
+}
+
+.tool--row {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 1.3rem;
+  padding: 1.3rem;
+  text-align: left;
+}
+
+.tool--row > i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 1rem;
+  background: var(--c);
+  color: #fff;
+  font-size: 2.6rem;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tool strong {
+  display: block;
+  font-weight: 600;
+  font-size: 1.45rem;
+}
+
+.tool small {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--secondary-color);
+}
+
+.stack-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.stack-btn {
+  align-self: flex-start;
+  padding: 1rem 2.4rem;
+  font-size: 1.5rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.stack-btn:hover {
+  box-shadow: var(--lift);
+}
+
+.stack-icon {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 2.4rem;
+  transition: transform 0.3s ease;
+}
+
+.stack-icon:hover {
+  transform: scale(1.1);
+}
+
+/* ========== PROJETS ========== */
+.carousel-section--dev {
+  scroll-margin-top: 0;
+}
+
+.carousel-section__header {
+  margin-bottom: 3rem;
+}
+
+.carousel-section {
+  padding-top: 10rem;
+}
+
+.carousel-section .heading {
+  margin-bottom: 1.5rem;
+}
+
+.carousel-3d,
+.carousel-card {
+  height: 400px;
+}
+
+/* La perspective agrandit la carte centrale d'environ 36 % : on lui réserve la place */
+.carousel-3d {
+  margin-top: 7.5rem;
+}
+
+.carousel-controls {
+  margin-top: 9.5rem;
+}
+
+/* Badges des logiciels, lisibles sur le fond des cartes */
+.carousel-card__badge {
+  padding: 0.4rem 0.9rem;
+  font-size: 1.05rem;
+}
+
+.carousel-card__badge--premiere,
+.carousel-card__badge--aftereffects {
+  background: #00005b;
+  color: #b9b9ff;
+}
+
+/* La face arrière des cartes ne doit pas apparaître en miroir */
+.carousel-card__inner,
+.carousel-card__image,
+.carousel-card__content,
+.carousel-card__btn {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.carousel-card__inner {
+  box-shadow: 0 14px 34px rgba(45, 62, 74, 0.2);
+}
+
+.carousel-card__content {
+  padding: 1.8rem 2.2rem 2rem;
+  background: linear-gradient(170deg, #86a2a7, #728d95);
+}
+
+.carousel-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  list-style: none;
+}
+
+.carousel-card__tags li {
+  padding: 0.25rem 0.9rem;
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.carousel-card__tags li:first-child {
+  background: var(--ink);
+  color: #fff;
+}
+
+.carousel-card__title {
+  margin-bottom: 0.6rem;
+}
+
+.carousel-card__description {
+  color: #1f2226;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.carousel-indicator {
+  padding: 0;
+}
+
+/* ========== FORMULAIRE ========== */
+#contact-form {
+  gap: 0.8rem;
+  margin-top: 0;
+  padding: 3rem;
+  border: 1px solid #fff;
+  border-radius: 2.5rem;
+  background: linear-gradient(165deg, #d3deea, var(--bg-color));
+  color: var(--ink);
+  visibility: hidden;
+}
+
+#contact-form.show {
+  visibility: visible;
+  /* visible tout de suite, pour que le premier champ reçoive le focus */
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out, visibility 0s;
+}
+
+.form-head {
+  margin-bottom: 1rem;
+}
+
+.form-head h2 {
+  font-size: 2.8rem;
+}
+
+.form-head p,
+.form-status {
+  font-size: 1.4rem;
+}
+
+#contact-form label {
+  margin-top: 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+#contact-form input,
+#contact-form textarea {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+}
+
+#contact-form input:focus,
+#contact-form textarea:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(121, 138, 163, 0.4);
+}
+
+.form-status {
+  min-height: 2.2rem;
+}
+
+.form-status[data-type="error"] {
+  color: #8c2222;
+}
+
+.form-status[data-type="success"] {
+  color: #1c6146;
+  font-weight: 600;
+}
+
+.form-status a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+#contact-form button {
+  border-radius: 3rem;
+  background: var(--ink);
+}
+
+#contact-form #cancel-form-btn {
+  background: transparent;
+  color: var(--ink);
+}
+
+#contact-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ========== PIED DE PAGE ========== */
+.footer {
+  padding: 2rem 0 3rem;
+}
+
+.footer ul li a,
+.footer .copyright {
+  color: var(--ink);
+}
+
+.footer .copyright {
+  margin-top: 1.5rem;
+}
+
+.footer .copyright b {
+  font-weight: inherit;
+}
+
+/* Focus clavier visible partout */
+a:focus-visible,
+button:focus-visible,
+.carousel-container:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1285px) {
+  .home {
+    margin: 0;
+    padding: 16rem 8% 8rem;
+    gap: 7rem;
+  }
+
+  .about-content h2 {
+    font-size: 6rem;
+  }
+}
+
+@media (max-width: 1000px) {
+  .stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .carousel-3d,
+  .carousel-card {
+    height: 390px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-content h1 {
+    font-size: 4.8rem;
+  }
+
+  .about {
+    padding: 10rem 6%;
+  }
+
+  .about-content h2 {
+    font-size: 4.4rem;
+  }
+
+  .about-content > p {
+    font-size: 1.6rem;
+  }
+
+  .services {
+    padding: 6rem 5%;
+  }
+
+  .stack-group {
+    padding: 2.4rem 2rem;
+    border-radius: 2.4rem;
+  }
+
+  .tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tools--rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #contact-form {
+    padding: 2.2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .carousel-3d,
+  .carousel-card {
+    height: 380px;
+  }
+
+  .carousel-card__tags li:nth-child(3) {
+    display: none;
+  }
+
+  .carousel-card__content {
+    padding: 1.6rem 1.8rem 1.8rem;
+  }
+
+  .carousel-section__title {
+    font-size: 2.6rem;
+  }
+}

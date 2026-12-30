@@ -18,6 +18,18 @@ function initCarousel(containerSelector) {
   }
 
   const carousel3D = container.querySelector('.carousel-3d');
+  // Peu de cartes : on les double pour que le cercle reste bien rempli
+  const originals = container.querySelectorAll('.carousel-card');
+  const uniqueCards = originals.length;
+  if (carousel3D && uniqueCards > 2 && uniqueCards <= 6) {
+    originals.forEach((card, index) => {
+      const clone = card.cloneNode(true);
+      clone.dataset.index = uniqueCards + index;
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a').forEach(link => link.setAttribute('tabindex', '-1'));
+      carousel3D.appendChild(clone);
+    });
+  }
   const cards = container.querySelectorAll('.carousel-card');
   const prevBtn = container.querySelector('.carousel-control--prev');
   const nextBtn = container.querySelector('.carousel-control--next');
@@ -179,14 +191,24 @@ function initCarousel(containerSelector) {
 
     indicatorsContainer.innerHTML = '';
 
-    for (let i = 0; i < totalCards; i++) {
+    for (let i = 0; i < uniqueCards; i++) {
       const dot = document.createElement('button');
       dot.classList.add('carousel-indicator');
       dot.setAttribute('aria-label', `Aller au projet ${i + 1}`);
       dot.dataset.index = i;
-      dot.addEventListener('click', () => rotateTo(i));
+      dot.addEventListener('click', () => goToUnique(i));
       indicatorsContainer.appendChild(dot);
     }
+  }
+
+  /** Va vers la copie la plus proche de la carte demandée */
+  function goToUnique(i) {
+    const distance = (index) => {
+      const d = Math.abs(index - currentIndex);
+      return Math.min(d, totalCards - d);
+    };
+    const twin = i + uniqueCards;
+    rotateTo(twin < totalCards && distance(twin) < distance(i) ? twin : i);
   }
 
   function updateIndicators() {
@@ -194,7 +216,7 @@ function initCarousel(containerSelector) {
 
     const dots = indicatorsContainer.querySelectorAll('.carousel-indicator');
     dots.forEach((dot, index) => {
-      dot.classList.toggle('active', index === currentIndex);
+      dot.classList.toggle('active', index === currentIndex % uniqueCards);
     });
   }
 
@@ -423,11 +445,7 @@ function initCarousel(containerSelector) {
     if (prevBtn) prevBtn.addEventListener('click', prev);
     if (nextBtn) nextBtn.addEventListener('click', next);
 
-    // Navigation clavier
-    container.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') prev();
-      else if (e.key === 'ArrowRight') next();
-    });
+    // Navigation clavier : gérée une seule fois, au niveau du document (voir plus bas)
 
     // Drag souris
     container.addEventListener('mousedown', handleMouseDown);
@@ -508,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Ne pas interférer si une modal est ouverte ou un input est actif
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (document.querySelector('.gallery-modal.active')) return;
+    if (document.querySelector('.gallery-modal.active, .video-modal.active, .gallery-lightbox.is-open, #contact-form.show')) return;
 
     // Choisir le carrousel le plus visible
     const active = carouselEntries.reduce((a, b) => a.ratio >= b.ratio ? a : b);

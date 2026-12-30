@@ -94,7 +94,11 @@ html.no-scroll body {
   transform: scale(1.1);
 }
 
-span {
+.logo span,
+.home-content h1 span,
+.home-content h3 span,
+.about-content h2 span,
+.heading span {
   background: linear-gradient(90deg, #798aa3, #2d3035, #798aa3);
   background-size: 250% 100%; /* Étend la taille pour un défilement fluide */
   background-clip: text;
@@ -349,19 +353,6 @@ section {
   padding: 5rem 10%;
 }
 
-.about-img img {
-  width: 32vw;
-  border: 50%;
-  box-shadow: 0 0 20px var(--second-bg-color);
-  transition: 0.4s ease-in-out;
-  border-radius: 50%;
-}
-
-.about-img img:hover {
-  box-shadow: 0 0 50px black,
-              0 0 100px var(--second-bg-color);
-}
-
 .about-content h2{
   font-size: 7rem;
   text-align: center;
@@ -475,11 +466,6 @@ section {
   margin: 0;
 }
 
-.timeline-future .timeline-content {
-  border: 2px dashed var(--bg-color);
-  background: transparent;
-}
-
 /* Timeline responsive - devient verticale sur mobile */
 @media (max-width: 900px) {
   .timeline {
@@ -590,45 +576,6 @@ section {
 
 .services h2 {
   color: var(--text-color);
-}
-
-.services-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  align-items: stretch;
-  gap: 2.5rem;
-}
-
-.service-box {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  background-color: var(--second-bg-color);
-  min-height: 450px;
-  border-radius: 3rem;
-  cursor: pointer;
-  border: 5px solid transparent;
-  transition: 0.4s ease-in-out;
-}
-
-.service-box:hover {
-  box-shadow: 0 0 25px rgba(0, 0, 0, 0.25);
-  transition: all 0.4s ease-in-out;
-}
-
-.service-box.revealed:nth-child(1) {
-  animation: verticalMove 2s infinite;
-  animation-delay: 0s; 
-}
-
-.service-box.revealed:nth-child(2) {
-  animation: verticalMove 2s infinite;
-  animation-delay: 0.5s;
-}
-
-.service-box.revealed:nth-child(3) {
-  animation: verticalMove 2s infinite;
-  animation-delay: 1s; 
 }
 
 @keyframes verticalMove {
@@ -746,43 +693,6 @@ section {
   transform: scale(1);
 }
 
-/* Délais pour les animations en cascade */
-.service-box.scroll-reveal:nth-child(1) {
-  transition-delay: 0.1s;
-}
-
-.service-box.scroll-reveal:nth-child(2) {
-  transition-delay: 0.2s;
-}
-
-.service-box.scroll-reveal:nth-child(3) {
-  transition-delay: 0.3s;
-}
-
-.project-card.scroll-reveal:nth-child(1) {
-  transition-delay: 0.1s;
-}
-
-.project-card.scroll-reveal:nth-child(2) {
-  transition-delay: 0.15s;
-}
-
-.project-card.scroll-reveal:nth-child(3) {
-  transition-delay: 0.2s;
-}
-
-.project-card.scroll-reveal:nth-child(4) {
-  transition-delay: 0.25s;
-}
-
-.project-card.scroll-reveal:nth-child(5) {
-  transition-delay: 0.3s;
-}
-
-.project-card.scroll-reveal:nth-child(6) {
-  transition-delay: 0.35s;
-}
-
 @keyframes slideDown {
   0% {
     transform: translateY(-100%);
@@ -814,87 +724,6 @@ section {
   }
 }
 
-.service-info {
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  justify-content: space-between;
-  padding: 3rem;
-  height: 100%;
-}
-
-.service-info h3 {
-  font-size: 2.8rem;
-  margin: 1rem 0;
-  font-weight: 800;
-  color: #2d3035;
-}
-
-.service-info p {
-  font-size: 1.4rem;
-  font-weight: 500;
-  line-height: 1.7;
-  color: #2d3035;
-}
-
-.service-info .service-subtitle {
-  color: var(--secondary-color);
-  font-size: 1.3rem;
-  margin-bottom: 1.5rem;
-}
-
-.service-info i {
-  font-size: 8rem;
-}
-
-.service-icon-btn i {
-  font-size: 3rem !important;
-}
-
-/* Bouton dans les service boxes */
-.service-btn {
-  margin-top: 5rem;
-  padding: 1rem 2rem;
-  font-size: 1.4rem;
-  background: var(--text-color);
-  color: var(--main-color);
-  border-radius: 3rem;
-  font-weight: 600;
-  transition: 0.3s ease-in-out;
-  width: fit-content;
-  align-self: center;
-}
-
-.service-btn:hover {
-  box-shadow: none;
-  transform: scale(1.05);
-}
-
-/* Icônes sociales dans service box */
-.service-icons {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 4rem;
-}
-
-.service-icon-btn {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 50px;
-  height: 50px;
-  background: var(--text-color);
-  color: var(--main-color);
-  border-radius: 50%;
-  font-size: 2rem;
-  transition: 0.3s ease-in-out;
-}
-
-.service-icon-btn:hover {
-  transform: scale(1.1);
-}
-
 .contact-btn {
   background: linear-gradient(90deg, #798aa3, #2d3035, #798aa3);
   background-size: 300% 100%; /* Étend la taille pour un défilement fluide */
@@ -914,65 +743,6 @@ section {
 .contact-btn:hover {
   transform: scale(1.05); /* Effet de zoom au survol */
   color: var(--text-color);
-}
-
-.projects {
-  background: #BECEDE;
-  background: linear-gradient(0deg, rgba(190, 206, 222, 1) 0%, rgba(127, 155, 160, 1) 35%);
-}
-
-.projects-box {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  place-items: center;
-  gap: 3rem;
-  row-gap: 5rem;
-}
-
-.project-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  background-color: var(--bg-color);
-  border: 2px solid none;
-  border-radius: 3rem;
-  gap: 2rem;
-  padding: 5rem 2rem;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: 0 0 5px var(--main-color);
-  transition: 0.5s ease;
-}
-
-.project-card:hover {
-  box-shadow: 0 0 25px rgba(0, 0, 0, 0.3),
-              0 0 50px rgba(0, 0, 0, 0.2);
-  transform: scale(1.02);
-}
-
-.project-card img {
-  max-width: 300px;
-  border-radius: 2rem;
-  object-fit: cover;
-}
-
-.project-card h3 {
-  font-size: 3rem;
-}
-
-.project-card p {
-  font-size: 1.6rem;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-}
-
-.project-card .btn:hover {
-  background-color: var(--second-bg-color);
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3),
-              0 0 25px rgba(0, 0, 0, 0.2);
-  transform: scale(1);
 }
 
 /* Masque le formulaire par défaut */
@@ -1167,23 +937,6 @@ section {
 /* Désactive le défilement */
 .no-scroll {
   overflow: hidden;
-}
-
-.project-card img {
-  width: 100%; /* Adapte la largeur de la vidéo à la carte */
-  height: auto; /* Conserve les proportions de la vidéo */
-  border-radius: 10px; /* Ajoute des coins arrondis si nécessaire */
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Ajoute une ombre */
-  object-fit: cover; /* S'assure que la vidéo remplit bien l'espace */
-}
-
-.project-card .btn-disappear:hover {
-  opacity: 0.7; /* Rend le bouton invisible */
-  transform: scale(0.95); /* Déplace légèrement le bouton vers le haut */
-  background-color: #525353;
-  text-decoration: line-through; /* Barre le texte */
-  text-decoration-color: #ff0000; /* Définit la couleur de la barre */
-  text-decoration-thickness: 2px;
 }
 
 footer {
@@ -1388,53 +1141,6 @@ footer {
     text-align: center;
     padding: 0 1rem;
   }
-  
-  .services-container, .projects-box {
-    grid-template-columns: 1fr; /* Une seule colonne pour centrer les cartes */
-    gap: 1.5rem; /* Réduisez l'espace entre les cartes */
-  }
-
-  .service-box, .project-card {
-    width: 90%; /* Réduisez la largeur des cartes */
-    margin: 0 auto; /* Centre les cartes horizontalement */
-  }
-
-  .services-container {
-    display: flex; /* Change le comportement en flexbox */
-    flex-direction: column; /* Affiche les services en colonne */
-    align-items: center; /* Centre les services horizontalement */
-    gap: 1.5rem; /* Ajoute un espace entre les services */
-  }
-
-  .service-box {
-    width: 90%; /* Réduit la largeur des services */
-    margin: 0 auto; /* Centre les services horizontalement */
-    min-height: auto; /* Laisse la boîte s'adapter au contenu */
-  }
-
-  .service-info {
-    padding: 3rem;
-  }
-
-  .service-info h3 {
-    font-size: 2.2rem;
-  }
-
-  .service-btn {
-    padding: 1rem 2rem;
-    width: fit-content;
-    align-self: center;
-  }
-
-  .service-icon-btn {
-    width: 50px;
-    height: 50px;
-    font-size: 1.4rem;
-  }
-
-  .service-icon-btn i {
-    font-size: 4rem !important;
-  }
 }
 
 @media (max-width: 400px) {
@@ -1466,9 +1172,6 @@ footer {
 }
 
 @media (max-width: 405px) {
-  .FAQ {
-    display: none;
-  }
 
   .footer ul li {
     margin-left: 0px;
