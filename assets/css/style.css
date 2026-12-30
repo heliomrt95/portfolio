@@ -219,28 +219,6 @@ section {
   margin-top: 5%;
 }
 
-.home-img::before,
-.home-img::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 120%; /* Taille de l'onde */
-  height: 120%; /* Taille de l'onde */
-  border-radius: 50%; /* Forme circulaire */
-  transform: translate(-50%, -50%) scale(1);
-  background: rgba(121, 138, 163, 0.5); /* Couleur de l'onde */
-  animation: wave 3s infinite ease-in-out;
-  animation-delay: 0.5s; /* Attend que l'image apparaisse */
-  opacity: 0;
-  animation-fill-mode: backwards;
-  z-index: -1; /* Place derrière l'image */
-}
-
-.home-img::after {
-  animation-delay: 2s; /* Décalage pour la deuxième onde (0.5s + 1.5s) */
-}
-
 .home-img img {
   position: relative;
   z-index: 1;
@@ -519,26 +497,6 @@ section {
   }
 }
 
-::-webkit-scrollbar {
-  width: 20px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  box-shadow: inset 0 0 5px rgba(255, 255, 255, 1);
-  transition: all 0.5s ease-in-out;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 0 10px rgba(255, 255, 255, 1);
-}
-
-::-webkit-scrollbar-track {
-  background: linear-gradient(180deg, var(--bg-color), var(--second-bg-color));
-}
-
 .heading {
   text-align: center;
   font-size: 7rem;
@@ -673,17 +631,6 @@ section {
   }
   100% {
     background-position: 250% 50%; /* Étend la zone d'animation */
-  }
-}
-
-@keyframes wave {
-  0% {
-    transform: translate(-50%, -50%) scale(0.75);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1.05); /* Agrandit l'onde */
-    opacity: 0; /* Disparaît progressivement */
   }
 }
 

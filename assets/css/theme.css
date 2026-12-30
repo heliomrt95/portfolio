@@ -31,14 +31,10 @@ body::after {
   overflow: hidden;
 }
 
-/* Courbes de niveau, dessinées et animées par waves.js */
-.waves {
+/* Ondes autour du portrait, dessinées et animées par waves.js */
+.halo {
   position: absolute;
-  top: 0;
-  left: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
 }
 
@@ -48,31 +44,96 @@ body::after {
 .services::after {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: 0 -12%; /* Déborde sur les côtés : la dérive ne montre jamais le bord */
   z-index: -2;
   background:
-    radial-gradient(38% 42% at 22% 28%, rgba(255, 255, 255, 0.55), transparent 70%),
-    radial-gradient(36% 44% at 80% 72%, rgba(127, 155, 160, 0.65), transparent 70%);
+    radial-gradient(42% 38% at 20% 26%, rgba(255, 255, 255, 0.5), transparent 100%),
+    radial-gradient(40% 40% at 82% 48%, rgba(127, 155, 160, 0.5), transparent 100%);
   animation: drift 24s ease-in-out infinite alternate;
-  -webkit-mask-image: linear-gradient(180deg, transparent 14%, #000 34%, #000 66%, transparent 86%);
-  mask-image: linear-gradient(180deg, transparent 14%, #000 34%, #000 66%, transparent 86%);
 }
 
 .about::after {
   background:
-    radial-gradient(34% 40% at 78% 40%, rgba(190, 206, 222, 0.45), transparent 70%),
-    radial-gradient(36% 40% at 18% 62%, rgba(76, 100, 112, 0.4), transparent 70%);
+    radial-gradient(38% 30% at 80% 45%, rgba(190, 206, 222, 0.4), transparent 100%),
+    radial-gradient(38% 30% at 18% 60%, rgba(76, 100, 112, 0.35), transparent 100%);
+}
+
+.services::after {
+  background:
+    radial-gradient(42% 26% at 20% 36%, rgba(255, 255, 255, 0.45), transparent 100%),
+    radial-gradient(40% 26% at 82% 64%, rgba(127, 155, 160, 0.5), transparent 100%);
 }
 
 @keyframes drift {
-  from { transform: translate3d(-4%, -3%, 0) scale(1); }
-  to { transform: translate3d(5%, 4%, 0) scale(1.12); }
+  from { transform: translate3d(-2%, -2%, 0); }
+  to { transform: translate3d(3%, 3%, 0); }
 }
 
 /* Les sections se fondent l'une dans l'autre */
 .about {
-  background: linear-gradient(180deg, var(--bg-color) 0%, var(--second-bg-color) 22%, var(--second-bg-color) 78%, var(--bg-color) 100%);
+  /* Fondu progressif de --bg-color vers --second-bg-color, puis retour : aucune ligne visible */
+  background: linear-gradient(180deg,
+    #becede 0%,
+    #bdcddd 3.75%,
+    #b7c9d8 7.5%,
+    #adc0cd 11.25%,
+    #9eb4bf 15%,
+    #90a9b1 18.75%,
+    #86a0a6 22.5%,
+    #809ca1 26.25%,
+    #7f9ba0 30%,
+    #7f9ba0 70%,
+    #809ca1 73.75%,
+    #86a0a6 77.5%,
+    #90a9b1 81.25%,
+    #9eb4bf 85%,
+    #adc0cd 88.75%,
+    #b7c9d8 92.5%,
+    #bdcddd 96.25%,
+    #becede 100%);
   padding: 14rem 10%;
+}
+
+/* ========== DÉFILEMENT ========== */
+/* La barre flotte au-dessus de la page : pas de bande à droite, et rien ne bouge
+   quand une fenêtre s'ouvre. Sans JavaScript, la barre du navigateur reste. */
+html.has-thumb {
+  scrollbar-width: none;
+}
+
+html.has-thumb::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-thumb {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 101; /* Au-dessus de la navbar, sous les fenêtres */
+  width: 16px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 3px 4px 3px auto;
+  width: 6px;
+  border-radius: 6px;
+  background: rgba(45, 48, 53, 0.45);
+  transition: width 0.2s ease;
+}
+
+.scroll-thumb.is-shown,
+.scroll-thumb:hover,
+.scroll-thumb.is-dragged {
+  opacity: 1;
+}
+
+.scroll-thumb:hover::before,
+.scroll-thumb.is-dragged::before {
+  width: 9px;
 }
 
 /* ========== EN-TÊTE ========== */
@@ -108,7 +169,7 @@ body::after {
 
 .header-water {
   position: absolute;
-  inset: 0 0 -34px;
+  inset: 0 0 -3px;
   z-index: -2;
   pointer-events: none;
 }
@@ -127,7 +188,7 @@ body::after {
   backdrop-filter: blur(10px);
 }
 
-/* La même ligne blanche que les courbes du fond */
+/* La même ligne blanche que les ondes du portrait */
 .header-water__line path {
   fill: none;
   stroke: rgba(255, 255, 255, 0.7);
@@ -217,25 +278,96 @@ body::after {
   color: var(--secondary-color);
 }
 
+.btn-group {
+  align-items: center;
+}
+
 .btn-group a.btn {
-  background: var(--ink);
-  color: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: var(--lift);
+  white-space: nowrap;
 }
 
-.btn-group a.btn--ghost {
-  background: var(--glass);
-  color: var(--ink);
-  border-color: var(--ink);
+@media (max-width: 480px) {
+  .btn-group a.btn {
+    padding: 1rem 2rem;
+  }
+}
+
+/* Boutons liquides : waves.js dessine leur contour en SVG */
+.liquid-btn {
+  --fill: var(--ink);
+  --line: var(--ink);
+  position: relative;
+  isolation: isolate;
+}
+
+.liquid-btn,
+.liquid-btn:hover,
+.btn-group a.liquid-btn,
+.btn-group a.liquid-btn:hover {
+  background: none;
+  border-color: transparent;
   box-shadow: none;
+  color: #fff;
+  transform: none;
 }
 
-.btn-group a.btn:hover {
-  background: var(--main-color);
-  border-color: var(--main-color);
+.liquid {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  z-index: -1;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.liquid path {
+  fill: var(--fill);
+  stroke: var(--line);
+  stroke-width: 2;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.btn.liquid-btn:not(.btn--ghost) .liquid {
+  filter: drop-shadow(0 10px 16px rgba(45, 62, 74, 0.22));
+}
+
+.btn.liquid-btn:hover {
+  --fill: var(--secondary-color);
+  --line: var(--secondary-color);
+}
+
+#contact-btn.liquid-btn,
+.btn-group a.btn--ghost.liquid-btn {
+  --fill: var(--glass);
+  --line: var(--ink);
+  color: var(--ink);
+}
+
+#contact-btn.liquid-btn {
+  --fill: transparent;
+}
+
+#contact-btn.liquid-btn:hover,
+.btn-group a.btn--ghost.liquid-btn:hover {
+  --fill: var(--ink);
+  --line: var(--ink);
   color: #fff;
-  box-shadow: var(--lift);
+}
+
+.stack-btn.liquid-btn,
+.carousel-cta__btn.liquid-btn {
+  --fill: #fff;
+  --line: #fff;
+  color: var(--ink);
+}
+
+.stack-btn.liquid-btn:hover,
+.carousel-cta__btn.liquid-btn:hover {
+  --fill: var(--ink);
+  --line: var(--ink);
+  color: #fff;
 }
 
 /* Logos en orbite autour du portrait */
@@ -272,7 +404,6 @@ body::after {
   border-radius: 30%;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: var(--lift);
-  transition: none; /* waves.js les fait flotter à chaque image */
 }
 
 /* Un logo en hauteur a besoin de moins de marge pour paraître aussi grand */
@@ -365,23 +496,41 @@ body::after {
   overflow: hidden;
 }
 
-/* Reflet sous la souris */
-.stack-group::before {
-  content: "";
+/* Reflet sous la souris, commun à tous les blocs (position donnée par script.js) */
+.lit {
   position: absolute;
   inset: 0;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.3), transparent 70%);
+  border-radius: inherit;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, var(--glow, 0.3)), transparent 70%);
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
 
-.stack-group:hover::before {
+:hover > .lit {
   opacity: 1;
 }
 
-.stack-group > * {
+.stack-group > :not(.lit),
+.method > :not(.lit),
+.timeline-content > :not(.lit) {
   position: relative;
+}
+
+.method {
+  --glow: 0.16;
+}
+
+.carousel-card__inner {
+  --glow: 0.24;
+}
+
+.timeline-content {
+  position: relative;
+}
+
+.timeline-now .timeline-content {
+  --glow: 0.9;
 }
 
 .stack-group header {
@@ -669,13 +818,6 @@ body::after {
   align-self: flex-start;
   padding: 1rem 2.4rem;
   font-size: 1.5rem;
-  background: #fff;
-  color: var(--ink);
-  box-shadow: none;
-}
-
-.stack-btn:hover {
-  box-shadow: var(--lift);
 }
 
 .stack-icon {

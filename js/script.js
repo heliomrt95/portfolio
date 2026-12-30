@@ -132,13 +132,65 @@ document.addEventListener('DOMContentLoaded', function () {
   else window.addEventListener('load', loadRemainingImages);
 
   // ========== REFLET QUI SUIT LA SOURIS SUR LES BLOCS ==========
-  document.querySelectorAll('.stack-group').forEach(function (group) {
-    group.addEventListener('pointermove', function (e) {
-      const rect = group.getBoundingClientRect();
-      group.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-      group.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-    });
+  document.querySelectorAll('.stack-group, .method, .timeline-content, .carousel-card__inner').forEach(function (block) {
+    const light = document.createElement('span');
+    light.className = 'lit';
+    light.setAttribute('aria-hidden', 'true');
+    block.append(light);
+    block.addEventListener('pointermove', function (e) {
+      const rect = block.getBoundingClientRect();
+      light.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      light.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    }, { passive: true });
   });
+
+  // ========== BARRE DE DÉFILEMENT FLOTTANTE ==========
+  // Seulement à la souris : au doigt, le téléphone affiche déjà la sienne
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const root = document.documentElement;
+    const thumb = document.createElement('div');
+    thumb.className = 'scroll-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    document.body.append(thumb);
+    root.classList.add('has-thumb');
+    let thumbTimer;
+    let grab = null;
+
+    const range = () => root.scrollHeight - window.innerHeight;
+    const thumbHeight = () => Math.max(48, window.innerHeight * window.innerHeight / root.scrollHeight);
+
+    function placeThumb() {
+      const height = thumbHeight();
+      thumb.style.height = height + 'px';
+      thumb.style.transform = `translateY(${window.scrollY / Math.max(1, range()) * (window.innerHeight - height)}px)`;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (document.body.style.position === 'fixed') return;
+      placeThumb();
+      thumb.classList.add('is-shown');
+      clearTimeout(thumbTimer);
+      thumbTimer = setTimeout(() => thumb.classList.remove('is-shown'), 900);
+    }, { passive: true });
+    window.addEventListener('resize', placeThumb);
+
+    thumb.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      grab = { y: e.clientY, scroll: window.scrollY };
+      thumb.setPointerCapture(e.pointerId);
+      thumb.classList.add('is-dragged');
+    });
+    thumb.addEventListener('pointermove', function (e) {
+      if (!grab) return;
+      const ratio = range() / (window.innerHeight - thumbHeight());
+      window.scrollTo({ top: grab.scroll + (e.clientY - grab.y) * ratio, behavior: 'instant' });
+    });
+    thumb.addEventListener('lostpointercapture', function () {
+      grab = null;
+      thumb.classList.remove('is-dragged');
+    });
+    placeThumb();
+  }
 
   // ========== MENU MOBILE ==========
   function setMenu(open) {
