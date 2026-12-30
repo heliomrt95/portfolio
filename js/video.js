@@ -10,14 +10,17 @@ const VideoModalManager = (function() {
   let modal = null;
   let overlay = null;
   let closeBtn = null;
+  let player = null;
   let videoContainer = null;
   let controls = null;
   let playBtn = null;
   let muteBtn = null;
+  let fullBtn = null;
   let progressBar = null;
   let progressFilled = null;
   let currentVideo = null;
-  let progressInterval = null;
+  let hideTimer = 0;
+  let leftFullAt = -1000;
   let savedScrollPosition = 0;
   
   /**
@@ -29,10 +32,12 @@ const VideoModalManager = (function() {
     
     overlay = modal.querySelector('.video-modal__overlay');
     closeBtn = modal.querySelector('.video-modal__close');
+    player = modal.querySelector('.video-modal__player');
     videoContainer = modal.querySelector('.video-modal__video-container');
     controls = modal.querySelector('.video-modal__controls');
     playBtn = modal.querySelector('.video-modal__btn--play');
     muteBtn = modal.querySelector('.video-modal__btn--mute');
+    fullBtn = modal.querySelector('.video-modal__btn--full');
     progressBar = modal.querySelector('.video-modal__progress');
     progressFilled = modal.querySelector('.video-modal__progress-filled');
     
@@ -50,6 +55,56 @@ const VideoModalManager = (function() {
     } else {
       icon.className = 'bx bx-pause';
     }
+    player.classList.toggle('is-paused', currentVideo.paused);
+  }
+  
+  /**
+   * Affiche les contrôles, puis les cache si la souris ne bouge plus
+   */
+  function showControls() {
+    if (!controls) return;
+    controls.classList.add('visible');
+    player.classList.remove('is-idle');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      controls.classList.remove('visible');
+      player.classList.add('is-idle');
+    }, 2500);
+  }
+  
+  /**
+   * Plein écran : élément actuellement affiché en grand
+   */
+  function fullElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  
+  function leaveFull() {
+    const leave = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fullElement() && leave) Promise.resolve(leave.call(document)).catch(() => {});
+  }
+  
+  function toggleFull() {
+    if (!currentVideo) return;
+    if (fullElement()) {
+      leaveFull();
+      return;
+    }
+    const enter = player.requestFullscreen || player.webkitRequestFullscreen;
+    if (enter) {
+      Promise.resolve(enter.call(player)).catch(() => {});
+    } else if (currentVideo.webkitEnterFullscreen) {
+      // iPhone : seul le lecteur du téléphone peut passer en plein écran
+      currentVideo.webkitEnterFullscreen();
+    }
+  }
+  
+  function onFullChange() {
+    const full = fullElement() === player;
+    if (!full) leftFullAt = performance.now();
+    player.classList.toggle('is-full', full);
+    fullBtn?.setAttribute('aria-label', full ? 'Quitter le plein écran' : 'Plein écran');
+    showControls();
   }
   
   /**
@@ -80,11 +135,12 @@ const VideoModalManager = (function() {
   function togglePlay() {
     if (!currentVideo) return;
     if (currentVideo.paused) {
-      currentVideo.play();
+      currentVideo.play().catch(() => {});
     } else {
       currentVideo.pause();
     }
     updatePlayIcon();
+    showControls();
   }
   
   /**
@@ -131,10 +187,7 @@ const VideoModalManager = (function() {
     }
     
     // Afficher les contrôles au démarrage
-    if (controls) {
-      controls.classList.add('visible');
-      setTimeout(() => controls.classList.remove('visible'), 3000);
-    }
+    showControls();
     
     // Sauvegarder la position de scroll AVANT de bloquer
     savedScrollPosition = window.scrollY;
@@ -170,6 +223,10 @@ const VideoModalManager = (function() {
    */
   function closeModal() {
     if (!modal) return;
+    
+    leaveFull();
+    clearTimeout(hideTimer);
+    player.classList.remove('is-paused', 'is-idle');
     
     // Stopper et supprimer la vidéo
     if (currentVideo) {
@@ -264,6 +321,25 @@ const VideoModalManager = (function() {
       progressBar.addEventListener('click', handleProgressClick);
     }
     
+    // Un clic sur l'image met en pause ou relance
+    if (videoContainer) {
+      videoContainer.addEventListener('click', togglePlay);
+    }
+    
+    if (fullBtn) {
+      fullBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleFull();
+      });
+      document.addEventListener('fullscreenchange', onFullChange);
+      document.addEventListener('webkitfullscreenchange', onFullChange);
+    }
+    
+    if (player) {
+      player.addEventListener('pointermove', showControls);
+      player.addEventListener('focusin', showControls);
+    }
+    
     // Fermeture : bouton X
     if (closeBtn) {
       closeBtn.addEventListener('click', (e) => {
@@ -280,7 +356,9 @@ const VideoModalManager = (function() {
     // Fermeture : touche Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modal?.classList.contains('active')) {
-        closeModal();
+        // En plein écran, Échap ramène d'abord à la fenêtre vidéo
+        if (fullElement()) leaveFull();
+        else if (performance.now() - leftFullAt > 400) closeModal();
       }
     });
     

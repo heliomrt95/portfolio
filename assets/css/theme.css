@@ -1052,10 +1052,15 @@ html.has-thumb::-webkit-scrollbar {
   margin-top: 9.5rem;
 }
 
-/* Badges des logiciels, lisibles sur le fond des cartes */
+/* Badges des logiciels, lisibles sur le fond des cartes.
+   Le titre laisse la place au badge : les deux tiennent entre les marges. */
+.carousel-card__header .carousel-card__title {
+  font-size: 1.85rem;
+}
+
 .carousel-card__badge {
-  padding: 0.4rem 0.9rem;
-  font-size: 1.05rem;
+  padding: 0.4rem 0.75rem;
+  font-size: 1rem;
 }
 
 .carousel-card__badge--premiere,
@@ -1375,6 +1380,18 @@ button:focus-visible,
 }
 
 @media (max-width: 768px) {
+  /* Cartes plus étroites : le badge passe sous le titre */
+  .carousel-card__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .carousel-card__header .carousel-card__title {
+    font-size: 2rem;
+  }
+
   .carousel-3d,
   .carousel-card {
     height: 390px;

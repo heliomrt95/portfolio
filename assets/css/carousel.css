@@ -898,6 +898,12 @@
   transform: scale(1);
 }
 
+.gallery-modal__image.is-cutout {
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45));
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .gallery-modal__content {
@@ -1044,12 +1050,83 @@
   padding: 1rem 1.5rem;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
   opacity: 0;
+  pointer-events: none; /* Cachés, ils laissent passer le clic vers la vidéo */
   transition: opacity 0.3s ease;
 }
 
-.video-modal__player:hover .video-modal__controls,
-.video-modal__controls.visible {
+.video-modal__controls.visible,
+.video-modal__player.is-paused .video-modal__controls {
   opacity: 1;
+  pointer-events: auto;
+}
+
+.video-modal__controls:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* Un clic sur l'image met en pause : un grand bouton lecture le montre */
+.video-modal__video-container {
+  cursor: pointer;
+}
+
+.video-modal__big-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 48px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.video-modal__player.is-paused .video-modal__big-play {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Bouton plein écran */
+.video-modal__btn svg {
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.video-modal__btn--full .exit,
+.video-modal__player.is-full .video-modal__btn--full .enter {
+  display: none;
+}
+
+.video-modal__player.is-full .video-modal__btn--full .exit {
+  display: inline;
+}
+
+.video-modal__player.is-full {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.video-modal__player.is-full .video-modal__video-container {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.video-modal__player.is-full.is-idle:not(.is-paused),
+.video-modal__player.is-full.is-idle:not(.is-paused) .video-modal__video-container {
+  cursor: none;
 }
 
 .video-modal__btn {
@@ -1130,6 +1207,12 @@
   
   .video-modal__player {
     border-radius: 0.75rem;
+  }
+  
+  .video-modal__big-play {
+    width: 60px;
+    height: 60px;
+    font-size: 34px;
   }
   
   .video-modal__controls {

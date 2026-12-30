@@ -28,10 +28,12 @@ const GalleryManager = (function() {
   
   // Images pour la galerie affiches
   const affichesImages = [
-    'assets/img/affiches/affiche1.webp',
+    'assets/img/affiches/affiche4.webp', // The Last Guardian
+    'assets/img/affiches/garorock.webp',
+    'assets/img/affiches/garorock-programmation.webp',
     'assets/img/affiches/affiche2.webp',
     'assets/img/affiches/affiche3.webp',
-    'assets/img/affiches/affiche4.webp'
+    'assets/img/affiches/affiche1.webp'
   ];
   
   // Références DOM
@@ -252,6 +254,8 @@ const GalleryManager = (function() {
     setTimeout(() => {
       imageEl.src = currentImages[currentIndex];
       imageEl.alt = `Image ${currentIndex + 1}`;
+      // Affiches détourées : leur ombre suit la découpe
+      imageEl.classList.toggle('is-cutout', currentImages[currentIndex].includes('garorock'));
       
       // Attendre le chargement
       imageEl.onload = () => {
