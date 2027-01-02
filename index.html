@@ -199,7 +199,9 @@
 
   <main>
 
-  <section class="home" id="home">
+  <!-- L'accueil et le parcours s'enchaînent en une traversée (waves.js). Sans animation, ils se suivent normalement. -->
+  <div class="dive" id="home">
+  <section class="home">
     <div class="home-content">
       <p class="status-pill"><i class="status-pill__dot"></i> En alternance chez SIPify</p>
       <h1>Bonjour ! <br>moi c'est <span>Helio</span></h1>
@@ -237,7 +239,9 @@
 
   </section>
 
-  <section class="about" id="about">
+  <div class="dive__anchor" id="about"></div>
+  <div class="about-hold">
+  <section class="about">
 
     <div class="about-content scroll-reveal fade-in-up">
       <h2>Mon <span>Parcours</span></h2>
@@ -284,8 +288,14 @@
     </div>
 
   </section>
+  </div><!-- /.about-hold -->
+  </div>
 
-  <section class="services" id="services">
+  <!-- Compétences puis Projets : skills-to-projects.js garde les deux sections en place pendant la transition -->
+  <div class="dawn">
+  <div class="dawn__anchor" id="services"></div>
+  <div class="forge">
+  <section class="services">
 
     <h2 class="heading scroll-reveal fade-in-up"><span>Compétences</span></h2>
 
@@ -423,7 +433,9 @@
        SECTION PROJETS : DÉVELOPPEMENT WEB
        Carrousel 3D, du projet le plus complet aux premiers sites
        ======================================== -->
-  <section class="carousel-section carousel-section--dev" id="projects">
+  <div class="forge__anchor" id="projects"></div>
+  <div class="dev-hold">
+  <section class="carousel-section carousel-section--dev">
 
     <!-- Titre principal de la section -->
     <h2 class="heading scroll-reveal fade-in-up"><span>Projets</span></h2>
@@ -635,12 +647,18 @@
     </div><!-- /.carousel-container -->
 
   </section><!-- /.carousel-section--dev -->
+  </div><!-- /.dev-hold -->
+  </div><!-- /.forge -->
+  </div><!-- /.dawn -->
 
   <!-- ========================================
        SECTION PROJETS : CRÉATION NUMÉRIQUE
        Carrousel 3D avec 4 cartes (3 vidéos + 1 photo)
        ======================================== -->
-  <section class="carousel-section carousel-section--creative" id="creation-numerique">
+  <!-- La carte du carrousel précédent se retourne et devient celle-ci (dev-to-creation.js). Sans animation, les sections se suivent normalement. -->
+  <div class="leap">
+  <div class="leap__anchor" id="creation-numerique"></div>
+  <section class="carousel-section carousel-section--creative">
     
     <!-- Titre centré -->
     <div class="carousel-section__header scroll-reveal fade-in-up">
@@ -819,18 +837,19 @@
     </div>
 
   </section><!-- /.carousel-section--creative -->
+  </div><!-- /.leap -->
 
   </main>
 
-  <footer class="footer scroll-reveal fade-in-up">
-    <div class="social-icons">
+  <footer class="footer">
+    <div class="social-icons scroll-reveal fade-in-up">
         <a href="https://www.linkedin.com/in/helio-martone-1141b3384/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bx bxl-linkedin"></i></a>
         <a href="https://github.com/heliomrt95" target="_blank" rel="noopener" aria-label="GitHub"><i class="bx bxl-github"></i></a>
         <a href="mailto:helio.martone13@gmail.com" aria-label="M'écrire un email"><i class="bx bxs-envelope"></i></a>
         <a href="https://wa.me/33645407273" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bx bxl-whatsapp"></i></a>
         <a href="tel:+33645407273" aria-label="M'appeler"><i class="bx bxs-phone"></i></a>
       </div>
-    <ul class="list">
+    <ul class="list scroll-reveal fade-in-up">
       <li>
         <a href="#about">Parcours</a>
       </li>
@@ -841,7 +860,7 @@
         <a href="#projects">Projets</a>
       </li>
     </ul>
-    <p class="copyright">
+    <p class="copyright scroll-reveal fade-in-up">
       © <b id="year">2026</b> Helio Martone. Tous droits réservés.
     </p>
   </footer>
@@ -853,6 +872,9 @@
   <script src="js/carousel.js" defer></script>
   <script src="js/gallery.js" defer></script>
   <script src="js/video.js" defer></script>
+  <script src="js/path-to-skills.js" defer></script>
+  <script src="js/skills-to-projects.js" defer></script>
+  <script src="js/dev-to-creation.js" defer></script>
 </body>
 
 </html>

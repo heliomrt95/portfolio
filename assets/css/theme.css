@@ -6,6 +6,7 @@
 
 :root {
   --ink: #2d3035;
+  --night: #020203;
   --glass: rgba(255, 255, 255, 0.22);
   --glass-line: rgba(255, 255, 255, 0.45);
   --lift: 0 18px 45px rgba(45, 62, 74, 0.22);
@@ -54,8 +55,8 @@ body::after {
 
 .about::after {
   background:
-    radial-gradient(38% 30% at 80% 45%, rgba(190, 206, 222, 0.4), transparent 100%),
-    radial-gradient(38% 30% at 18% 60%, rgba(76, 100, 112, 0.35), transparent 100%);
+    radial-gradient(42% 34% at 82% 30%, rgba(169, 139, 255, 0.13), transparent 100%),
+    radial-gradient(42% 36% at 16% 62%, rgba(95, 175, 255, 0.13), transparent 100%);
 }
 
 .services::after {
@@ -69,29 +70,17 @@ body::after {
   to { transform: translate3d(3%, 3%, 0); }
 }
 
-/* Les sections se fondent l'une dans l'autre */
+/* Mon parcours : une pièce noire, éclairée par ses LED. Le noir est celui du fond du portrait */
 .about {
-  /* Fondu progressif de --bg-color vers --second-bg-color, puis retour : aucune ligne visible */
-  background: linear-gradient(180deg,
-    #becede 0%,
-    #bdcddd 3.75%,
-    #b7c9d8 7.5%,
-    #adc0cd 11.25%,
-    #9eb4bf 15%,
-    #90a9b1 18.75%,
-    #86a0a6 22.5%,
-    #809ca1 26.25%,
-    #7f9ba0 30%,
-    #7f9ba0 70%,
-    #809ca1 73.75%,
-    #86a0a6 77.5%,
-    #90a9b1 81.25%,
-    #9eb4bf 85%,
-    #adc0cd 88.75%,
-    #b7c9d8 92.5%,
-    #bdcddd 96.25%,
-    #becede 100%);
+  min-height: calc(100vh + 9rem);
+  min-height: calc(100lvh + 9rem);
   padding: 14rem 10%;
+  background: var(--night);
+  border-radius: 50% / 7rem;
+}
+
+.dive {
+  background: var(--bg-color);
 }
 
 /* ========== DÉFILEMENT ========== */
@@ -225,6 +214,59 @@ html.has-thumb::-webkit-scrollbar {
     opacity: 1;
     scale: 1;
   }
+}
+
+/* Au-dessus de la section noire, la barre s'éteint avec elle */
+.header-water__fill,
+.header-water__line path,
+.logo,
+.navbar a,
+#menu-icon,
+.scroll-thumb::before {
+  transition: background-color 0.45s ease, stroke 0.45s ease, color 0.45s ease, width 0.2s ease;
+}
+
+.is-night .header-water__fill {
+  background: rgba(10, 11, 15, 0.72);
+}
+
+.is-night .header-water__line path {
+  stroke: rgba(255, 255, 255, 0.3);
+}
+
+.is-night .logo,
+.is-night #menu-icon {
+  color: #fff;
+}
+
+.is-night .logo span {
+  background-image: linear-gradient(90deg, #8fdcff, #b9a4ff, #8fdcff);
+}
+
+.is-night .scroll-thumb::before {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+@media (min-width: 1286px) {
+  .is-night .navbar a,
+  .is-night .navbar a:hover {
+    color: #fff;
+  }
+
+  .is-night .navbar a.soft {
+    --fill: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.is-night #contact-btn.liquid-btn {
+  --line: rgba(255, 255, 255, 0.8);
+  color: #fff;
+}
+
+.is-night #contact-btn.liquid-btn:hover {
+  --fill: #fff;
+  --line: #fff;
+  color: var(--ink);
 }
 
 /* ========== ACCUEIL ========== */
@@ -520,70 +562,227 @@ html.has-thumb::-webkit-scrollbar {
   to { transform: rotate(calc(-1 * var(--a) - 360deg)); }
 }
 
+/* ========== TRAVERSÉE DE L'ACCUEIL AU PARCOURS ========== */
+/* waves.js ajoute .has-dive et calcule --lead, --end et --track. Les deux sections
+   se superposent et restent en place pendant qu'on défile. */
+.dive {
+  position: relative;
+}
+
+.has-dive .dive {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--track);
+}
+
+.dive__anchor {
+  height: 0;
+}
+
+.has-dive .dive__anchor {
+  position: absolute;
+  top: var(--end);
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  visibility: hidden;
+}
+
+.has-dive .home,
+.has-dive .about-hold {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+}
+
+.has-dive .home {
+  top: calc(-1 * var(--lead, 0px));
+}
+
+.has-dive .about-hold {
+  top: 0;
+  margin-top: var(--lead, 0px);
+}
+
+.has-dive .about {
+  border-radius: 0 0 50% 50% / 0 0 7rem 7rem;
+}
+
+.has-dive .dive:not(.is-through) .about {
+  pointer-events: none;
+}
+
+.has-dive .dive:not(.is-through, .is-diving) .about,
+.has-dive .is-through:not(.is-diving) > .home {
+  opacity: 0;
+}
+
+.has-dive .is-through .home * {
+  animation-play-state: paused;
+}
+
+/* waves.js place lui-même les blocs du parcours */
+.has-dive .about .scroll-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* L'animation d'arrivée ne se rejoue pas quand on revient en haut */
+.has-dived .home-content,
+.has-dived .home-img {
+  animation: none;
+  opacity: 1;
+}
+
+.is-diving:not(.is-letter) .home-img > .halo {
+  visibility: hidden;
+}
+
+/* Téléphone : waves.js redessine « Helio » pour zoomer dans le « o » sans flou */
+.is-diving .home-content h1 span {
+  animation-play-state: paused;
+}
+
+.is-diving.is-letter .home-content h1 span {
+  opacity: 0;
+}
+
+/* Pendant la traversée, waves.js dessine lui-même le fil entre les LED */
+.is-diving .timeline-item::before {
+  opacity: 0;
+}
+
 /* ========== PARCOURS ========== */
+/* Chaque étape a sa couleur : le trait au-dessus du bloc est une LED, et sa lumière
+   déborde sur le bloc. --lit va de 0 (éteinte) à 1 (allumée), waves.js l'anime pendant la traversée. */
 .timeline {
   overflow: visible;
+  align-items: stretch;
 }
 
-/* La ligne passe au centre des points */
-@media (min-width: 901px) {
-  .timeline::before {
-    top: calc(2rem + 45px);
-  }
+.timeline-item {
+  --led: #6fd6ff;
+  isolation: isolate;
 }
 
-.timeline-content {
+.timeline-item:nth-child(2) { --led: #6aa5ff; }
+.timeline-item:nth-child(3) { --led: #ab8dff; }
+.timeline-item:nth-child(4) { --led: #ff93d2; }
+
+.about-content h2 span {
+  background-image: linear-gradient(90deg, #8fdcff, #b9a4ff, #8fdcff);
+}
+
+.about-content > p {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.timeline::before {
+  content: none;
+}
+
+/* Le fil va de la première LED à la dernière */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.timeline-dot,
+.timeline-dot.pulse {
+  width: 58%;
+  height: 5px;
+  border: 0;
+  border-radius: 5px;
+  background: #2a2d36;
+  box-shadow: none;
+  animation: none;
+  transition: scale 0.5s var(--bounce);
+}
+
+/* Le tube : presque blanc au centre, coloré autour */
+.timeline-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--led) 30%, #fff);
+  box-shadow:
+    0 0 5px var(--led),
+    0 0 14px var(--led),
+    0 0 34px color-mix(in srgb, var(--led) 70%, transparent);
+  opacity: var(--lit, 1);
+}
+
+/* La lumière qui se pose autour, et sur le haut du bloc */
+.timeline-dot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -110px -34%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--led) 58%, transparent), color-mix(in srgb, var(--led) 26%, transparent) 38%, color-mix(in srgb, var(--led) 7%, transparent) 72%, transparent);
+  opacity: var(--lit, 1);
+  pointer-events: none;
+}
+
+.timeline-dot.pulse::after {
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { opacity: calc(var(--lit, 1) * 0.55); }
+}
+
+.timeline-item:hover .timeline-dot {
+  scale: 1.12 1.5;
+}
+
+.timeline-content,
+.timeline-content:hover {
   height: 100%;
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: color-mix(in srgb, var(--led) 45%, transparent);
 }
 
 .timeline-content.soft,
 .timeline-content.soft:hover {
-  --fill: rgba(255, 255, 255, 0.14);
-  --line: rgba(255, 255, 255, 0.35);
+  --fill: rgba(255, 255, 255, 0.07);
+  --line: color-mix(in srgb, var(--led) 45%, transparent);
   border-color: transparent;
   background: none;
   transform: none;
 }
 
-/* Au survol, le bloc se soulève et son ombre s'étale derrière lui */
+/* Au survol, le bloc se soulève et sa couleur s'étale derrière lui */
 .timeline-content.soft,
 .method.soft {
   transition: translate 0.5s var(--bounce), box-shadow 0.4s ease;
 }
 
 .timeline-content.soft:hover {
-  --fill: rgba(255, 255, 255, 0.2);
+  --fill: rgba(255, 255, 255, 0.12);
+  --line: var(--led);
   translate: 0 -7px;
-  box-shadow: 0 26px 44px -10px rgba(45, 62, 74, 0.45);
+  box-shadow: 0 26px 54px -14px color-mix(in srgb, var(--led) 45%, transparent);
 }
 
 .timeline-year {
   font-size: 1.3rem;
-  color: var(--ink);
+  color: var(--led);
 }
 
 .timeline-content p {
   font-size: 1.4rem;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-.timeline-now .timeline-content {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: #fff;
-  box-shadow: var(--lift);
-}
-
-.timeline-now .timeline-content.soft,
-.timeline-now .timeline-content.soft:hover {
-  --fill: rgba(255, 255, 255, 0.85);
-  --line: #fff;
-}
-
-.timeline-now h3,
-.timeline-now p {
-  color: var(--ink);
+.timeline-now .timeline-content.soft {
+  --fill: rgba(255, 255, 255, 0.12);
 }
 
 .timeline-now a {
@@ -593,8 +792,58 @@ html.has-thumb::-webkit-scrollbar {
   margin-top: 1rem;
   font-size: 1.4rem;
   font-weight: 600;
-  color: var(--ink);
-  border-bottom: 2px solid var(--main-color);
+  color: #fff;
+  border-bottom: 2px solid var(--led);
+}
+
+/* La ligne passe au centre des LED */
+@media (min-width: 901px) {
+  .timeline-item::before {
+    top: var(--wire, 36px);
+  }
+
+  .timeline-item:first-child::before {
+    left: 50%;
+  }
+
+  .timeline-item:last-child::before {
+    right: 50%;
+  }
+}
+
+/* En colonne, chaque LED se met debout à gauche de son bloc */
+@media (max-width: 900px) {
+  .timeline-item::before {
+    top: 0;
+    bottom: 0;
+    left: -20px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .timeline-item:first-child::before {
+    top: 50%;
+  }
+
+  .timeline-item:last-child::before {
+    bottom: 50%;
+  }
+
+  .timeline-dot,
+  .timeline-dot.pulse {
+    left: -21.5px;
+    width: 5px;
+    height: 56%;
+  }
+
+  .timeline-dot::after {
+    inset: -42% -130px;
+  }
+
+  .timeline-item:hover .timeline-dot {
+    scale: 1.5 1.12;
+  }
 }
 
 /* ========== COMPÉTENCES ========== */
@@ -1514,4 +1763,430 @@ button:focus-visible,
   .stack-group h3 {
     font-size: 2.2rem;
   }
+}
+
+/* ========== COMPÉTENCES VERS PROJETS ========== */
+/* skills-to-projects.js ajoute .has-forge et calcule --forge-lead, --forge-end et --forge-track. Les deux
+   sections se superposent et restent en place pendant qu'on défile. */
+.forge {
+  position: relative;
+}
+
+.has-forge .forge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--forge-track);
+}
+
+.forge__anchor {
+  height: 0;
+}
+
+.dawn > .forge__anchor {
+  position: absolute;
+  top: var(--projects);
+  width: 0;
+  visibility: hidden;
+}
+
+.has-forge .forge__anchor {
+  height: 100vh;
+  height: 100lvh;
+}
+
+.has-forge .forge > .services,
+.has-forge .forge > .forge__sky,
+.has-forge .forge > :last-child {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+}
+
+.has-forge .forge > .services {
+  top: calc(-1 * var(--forge-lead, 0px));
+}
+
+.has-forge .forge > .forge__sky,
+.has-forge .forge > :last-child {
+  top: 0;
+  margin-top: var(--forge-lead, 0px);
+}
+
+/* Avant et après, une seule des deux sections est visible et répond à la souris.
+   Les enfants sont visés aussi : la carte de face réactive la souris sur son bouton. */
+.has-forge .forge:not(.is-forged) > :last-child,
+.has-forge .forge:not(.is-forged) > :last-child *,
+.has-forge .is-forged > .services,
+.has-forge .is-forged > .services * {
+  pointer-events: none;
+}
+
+.has-forge .forge:not(.is-forged, .is-forging) > :last-child,
+.has-forge .is-forged:not(.is-forging) > .services {
+  opacity: 0;
+}
+
+.has-forge .is-forged > .services::after,
+.has-forge .is-forged > .services * {
+  animation-play-state: paused;
+}
+
+.has-forge .carousel-section--dev .scroll-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.forge__sky,
+.forge__matter,
+.forge__logos {
+  display: none;
+  pointer-events: none;
+}
+
+.is-forging > .forge__sky,
+.is-forging .forge__matter,
+.is-forging .forge__logos {
+  display: block;
+}
+
+/* Le fond de Projets passe derrière les blocs, qui restent visibles */
+.forge__sky {
+  background: var(--night);
+  box-shadow: 0 50vh 0 var(--night);
+}
+
+.is-forging > .services,
+.is-forging .carousel-section--dev {
+  background: none;
+}
+
+.is-forging > .services::after {
+  opacity: var(--light, 1);
+}
+
+.is-forging .stack > article,
+.is-forging .tool {
+  transition: none;
+}
+
+/* De l'arrière vers l'avant : les titres, la matière, les logos, le carrousel */
+.forge__matter,
+.forge__logos {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.forge__logos img {
+  position: absolute;
+  object-fit: contain;
+  will-change: transform;
+}
+
+.is-forging .carousel-section--dev > .heading,
+.is-forging .carousel-section--dev > .carousel-section__header {
+  z-index: 0;
+}
+
+.is-forging .carousel-section--dev > .carousel-container {
+  z-index: 2;
+}
+
+/* Les commandes sortent de derrière les cartes */
+.is-forging .carousel-section--dev .carousel-controls {
+  z-index: -1;
+}
+
+/* Tant que la matière est là, c'est elle qui porte l'ombre de la carte */
+.is-forging .carousel-section--dev .carousel-card__inner {
+  transition: none;
+}
+
+.is-forging:not(.is-forged) .carousel-section--dev .carousel-card__inner {
+  box-shadow: none;
+}
+
+/* ========== PARCOURS VERS COMPÉTENCES ========== */
+/* path-to-skills.js ajoute .has-dawn et calcule --dawn et --about-over. Le parcours reste en place,
+   ses LED se rejoignent en une ligne, et cette ligne s'ouvre sur les compétences. */
+.dawn,
+.leap {
+  position: relative;
+}
+
+.dawn__anchor,
+.leap__anchor {
+  height: 0;
+}
+
+.has-dawn .about-hold::after,
+.has-leap .dev-hold::after,
+.has-leap .leap::after {
+  content: "";
+  display: block;
+  height: var(--dawn);
+}
+
+.has-dawn .about {
+  position: sticky;
+  top: calc(-1 * var(--about-over));
+  border-radius: 0;
+}
+
+.has-dawn .dawn {
+  margin-top: calc(-100vh - var(--dawn));
+  margin-top: calc(-100lvh - var(--dawn));
+}
+
+.has-dawn .dawn::after {
+  content: "";
+  display: block;
+  height: var(--dawn);
+}
+
+.has-dawn .dawn > .forge {
+  position: sticky;
+  top: 0;
+}
+
+.has-dawn .dawn__anchor,
+.has-leap .leap__anchor {
+  position: absolute;
+  top: var(--dawn);
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  visibility: hidden;
+}
+
+.has-dawn .dawn:not(.is-dawning, .is-open) > .forge {
+  opacity: 0;
+}
+
+.has-dawn .dawn:not(.is-open) > .forge {
+  pointer-events: none;
+}
+
+.has-dawn .dawn:not(.is-open) > .forge * {
+  pointer-events: none;
+}
+
+.about__light {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: var(--about-over);
+  pointer-events: none;
+}
+
+.is-dawning .services .heading,
+.is-dawning .services .method {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.is-path-leaving .timeline-content.soft,
+.is-path-leaving .timeline-dot {
+  transition: none;
+}
+
+/* Ces enveloppes passent par-dessus la section précédente : elles ne doivent pas prendre ses clics */
+.has-dive .about-hold,
+.has-dawn .dawn,
+.has-leap .dev-hold,
+.has-leap .leap {
+  pointer-events: none;
+}
+
+.has-dive .is-through .about,
+.has-dawn .is-open > .forge,
+.has-leap .carousel-section--dev,
+.has-leap .is-landed > .carousel-section {
+  pointer-events: auto;
+}
+
+/* ========== PROJETS : LA PIÈCE NOIRE REVIENT ========== */
+.carousel-section--dev,
+.carousel-section--creative {
+  isolation: isolate;
+  /* Les lumières occupent exactement un écran, calé en bas puis en haut : d'une section à l'autre, le fond ne bouge pas */
+  background:
+    radial-gradient(46% 30% at 84% 30%, rgba(121, 138, 163, 0.2), transparent 100%) 0 100% / 100% 100vh no-repeat,
+    radial-gradient(46% 34% at 14% 66%, rgba(127, 155, 160, 0.17), transparent 100%) 0 100% / 100% 100vh no-repeat,
+    var(--night);
+  background-size: 100% 100lvh, 100% 100lvh, auto;
+}
+
+.carousel-section--creative {
+  background-position: 0 0;
+  padding-bottom: 8rem;
+}
+
+/* La page finit en noir */
+.footer {
+  background: var(--night);
+}
+
+.is-end body {
+  background: var(--night);
+}
+
+.footer ul li a,
+.footer .copyright {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.footer ul li a:hover {
+  border-bottom-color: #c5d3e0;
+}
+
+.footer .social-icons a,
+.footer .social-icons a.soft {
+  --line: rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+
+.footer .social-icons a.soft:hover {
+  --fill: #fff;
+  --line: #fff;
+  color: var(--ink);
+}
+
+.footer :focus-visible {
+  outline-color: #fff;
+}
+
+.carousel-section .heading span {
+  background-image: linear-gradient(90deg, #fff, #a9bccb, #fff);
+}
+
+.carousel-section .carousel-card__content {
+  background: linear-gradient(170deg, #23262d, #15171c);
+}
+
+.carousel-section .carousel-card__inner.soft {
+  --skin: linear-gradient(170deg, #23262d, #15171c);
+  --line: rgba(255, 255, 255, 0.2);
+}
+
+.carousel-section .soft > .carousel-card__content {
+  background: none;
+}
+
+.carousel-section .carousel-card__inner {
+  box-shadow: 0 18px 50px rgba(127, 155, 160, 0.16);
+}
+
+.carousel-section .carousel-card__description {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.carousel-section .carousel-card__tags li {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.carousel-section .carousel-card__tags li:first-child {
+  background: #c5d3e0;
+  color: var(--ink);
+}
+
+.carousel-section :focus-visible {
+  outline-color: #fff;
+}
+
+/* ========== DÉVELOPPEMENT VERS CRÉATION ========== */
+/* dev-to-creation.js ajoute .has-leap et calcule --dawn (sur chaque bloc) et --dev-over.
+   La carte de face se retourne : au dos, c'est la première création. */
+.has-leap .carousel-section--dev {
+  position: sticky;
+  top: calc(-1 * var(--dev-over));
+  min-height: 100vh;
+  min-height: 100lvh;
+}
+
+.has-leap .leap {
+  margin-top: calc(-100vh - var(--dawn));
+  margin-top: calc(-100lvh - var(--dawn));
+}
+
+.has-leap .leap > .carousel-section {
+  position: sticky;
+  top: 0;
+}
+
+.has-leap .leap .scroll-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.has-leap .leap:not(.is-leaping, .is-landed) > .carousel-section {
+  opacity: 0;
+}
+
+.has-leap .leap:not(.is-landed) > .carousel-section,
+.has-leap .leap:not(.is-landed) > .carousel-section * {
+  pointer-events: none;
+}
+
+.has-leap .dev-hold.is-behind > .carousel-section {
+  opacity: 0;
+}
+
+/* Le premier écran laisse voir la carte qui se retourne ; le reste est déjà noir si on défile plus vite que l'animation */
+.leap.is-leaping > .carousel-section {
+  background: linear-gradient(var(--night), var(--night)) 0 100vh no-repeat;
+  background-position: 0 100lvh;
+}
+
+/* ========== FENÊTRES SUR FOND NOIR ========== */
+/* Ouverts depuis une section noire, le formulaire et le menu du téléphone sont noirs aussi */
+.is-night #contact-form {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(165deg, #1c1f26, #0b0c10);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), 0 0 70px rgba(127, 155, 160, 0.16);
+  color: #fff;
+}
+
+.is-night #form-overlay {
+  background: rgba(0, 0, 0, 0.66);
+}
+
+.is-night #contact-form :is(input, textarea) {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.is-night #contact-form :is(input, textarea):focus {
+  border-color: #c5d3e0;
+  box-shadow: 0 0 0 3px rgba(197, 211, 224, 0.3);
+}
+
+.is-night #contact-form button {
+  background: #fff;
+  color: var(--ink);
+}
+
+.is-night #contact-form #cancel-form-btn {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #fff;
+}
+
+.is-night #contact-form :focus-visible {
+  outline-color: #fff;
+}
+
+.is-night .form-status[data-type="error"] { color: #ffb0b0; }
+.is-night .form-status[data-type="success"] { color: #9be8c4; }
+
+/* Vidéo ou galerie ouverte : avec hidden (style.css), le body deviendrait la zone de défilement
+   et les sections en place bougeraient derrière la fenêtre */
+html.no-scroll:is(.has-dawn, .has-forge, .has-leap) body {
+  overflow: clip !important;
 }

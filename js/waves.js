@@ -69,11 +69,15 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   document.addEventListener('visibilitychange', wake);
-  // Une fenêtre se ferme : la page reprend son mouvement
-  new MutationObserver(function () { if (!isPaused()) wake(); })
-    .observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  // Une fenêtre ou le menu se ferme : la page reprend son mouvement
+  new MutationObserver(function () {
+    if (isPaused()) return;
+    setCurrent();
+    wake();
+  }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
 
   // ========== LES ONDES DU PORTRAIT ==========
+  const header = document.querySelector('.header');
   const home = document.querySelector('.home');
   const portrait = document.querySelector('.home-img');
   const photo = portrait.querySelector('img');
@@ -89,6 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const ZOOM = 1.06; // La photo est un peu plus grande que son contour, qui peut donc se gonfler (voir theme.css)
   const halo = { first: 0, last: 0, size: 0, phase: 0, time: 0, scroll: window.scrollY, visible: true };
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, force: 0, inside: false };
+  const dive = { on: false, p: 0, size: 0, speed: 0, scroll: window.scrollY }; // Traversée vers le parcours, plus bas
 
   function measureHalo() {
     const radius = photo.offsetWidth / 2;
@@ -109,14 +114,26 @@ document.addEventListener('DOMContentLoaded', function () {
     wake();
   }
 
+  // Rayon du contour mou dans une direction : il respire, suit le curseur et tremble quand on défile vite
+  function contour(angle, radius) {
+    return radius * wobble(angle) + bend(angle, radius);
+  }
+
+  function wobble(angle) {
+    const calm = 0.005 * Math.sin(2 * angle + halo.time * 0.6) + 0.004 * Math.sin(3 * angle - halo.time * 0.45);
+    const jelly = dive.size * (0.6 * Math.sin(3 * angle + halo.time * 2.2) + 0.4 * Math.sin(5 * angle - halo.time * 1.7));
+    return 1 + calm + jelly;
+  }
+
   // Écart d'un point du cercle : le curseur repousse les lignes, vers l'extérieur ou vers le portrait
   function bend(angle, radius) {
-    if (pointer.force < 0.01) return 0;
+    const free = 1 - dive.p * 4; // Pendant la traversée, le curseur ne compte plus
+    if (pointer.force < 0.01 || free <= 0) return 0;
     const c = halo.size / 2;
     const ox = c + Math.cos(angle) * radius - pointer.x;
     const oy = c + Math.sin(angle) * radius - pointer.y;
     const side = Math.tanh((radius - Math.hypot(pointer.x - c, pointer.y - c)) / 14);
-    return pointer.force * Math.min(13, radius * 0.05) * side * Math.exp(-(ox * ox + oy * oy) / 7000);
+    return free * pointer.force * Math.min(13, radius * 0.05) * side * Math.exp(-(ox * ox + oy * oy) / 7000);
   }
 
   function drawPhoto() {
@@ -124,47 +141,50 @@ document.addEventListener('DOMContentLoaded', function () {
     const points = [];
     for (let i = 0; i < 72; i++) {
       const angle = i / 72 * TAU;
-      const calm = c * (1 + 0.005 * Math.sin(2 * angle + halo.time * 0.6) + 0.004 * Math.sin(3 * angle - halo.time * 0.45));
-      const radius = (calm + bend(angle, c)) / ZOOM;
+      const radius = contour(angle, c) / ZOOM;
       points.push([c + Math.cos(angle) * radius, c + Math.sin(angle) * radius]);
     }
     photo.style.clipPath = `path("${pathOf(points)}")`;
   }
 
   function drawHalo() {
-    const c = halo.size / 2;
     drawPhoto();
     ctx.clearRect(0, 0, halo.size, halo.size);
+    drawRings(ctx, halo.size / 2, halo.size / 2, halo.first, halo.last, 0);
+  }
 
+  // depth : 0 autour du portrait, jusqu'à 1 quand on traverse les ondes
+  function drawRings(ctx, cx, cy, first, last, depth, strength = 1) {
     // Un reflet tourne lentement autour du portrait, comme la lumière sur l'eau
-    const light = ctx.createConicGradient(halo.time * 0.22, c, c);
+    const light = ctx.createConicGradient(halo.time * 0.22, cx, cy);
     [[0, 1], [0.16, 0.45], [0.34, 0.25], [0.52, 0.85], [0.7, 0.3], [0.86, 0.45], [1, 1]]
       .forEach(([stop, alpha]) => light.addColorStop(stop, `rgba(255,255,255,${alpha})`));
     ctx.strokeStyle = light;
     ctx.fillStyle = 'rgba(121,138,163,0.2)';
-    ctx.lineWidth = 1.4;
 
     for (let r = 0; r < RINGS; r++) {
-      const p = (r / RINGS + halo.phase) % 1;
-      const radius = halo.first + (halo.last - halo.first) * p;
+      const p = (r / RINGS + halo.phase + depth * 1.4) % 1;
+      const radius = first + (last - first) * Math.pow(p, 1 + depth) * (1 + depth * 3);
       const points = [];
       for (let i = 0; i < 72; i++) {
         const angle = i / 72 * TAU;
         // Presque un cercle : l'onde s'assouplit en s'éloignant
         const soft = 1 - p * 0.022 * (1 + 0.6 * Math.sin(2 * angle + r * 1.9 + halo.time * 0.3) + 0.4 * Math.sin(3 * angle - r * 1.3 - halo.time * 0.24));
-        const reach = radius * soft + bend(angle, radius);
-        points.push([c + Math.cos(angle) * reach, c + Math.sin(angle) * reach]);
+        const reach = radius * (soft + dive.size * 0.7 * Math.sin(3 * angle + r + halo.time * 2)) + bend(angle, radius);
+        points.push([cx + Math.cos(angle) * reach, cy + Math.sin(angle) * reach]);
       }
-      ctx.globalAlpha = Math.min(1, p / 0.12) * Math.pow(1 - p, 1.3);
+      ctx.lineWidth = 1.4 + depth * 5 * p;
+      ctx.globalAlpha = Math.min(1, p / 0.12) * Math.pow(1 - p, 1.3 - depth * 0.6) * strength;
       ctx.beginPath();
       trace(points, (x, y) => ctx.moveTo(x, y), (a, b, x, y) => ctx.quadraticCurveTo(a, b, x, y));
       ctx.fill();
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
   }
 
   effects.push(function (dt) {
-    if (!halo.visible) return false;
+    if (!halo.visible || dive.p === 1) return false;
     // Le défilement fait avancer les ondes un peu plus vite
     const scrolled = Math.min(60, Math.abs(window.scrollY - halo.scroll));
     halo.scroll = window.scrollY;
@@ -176,7 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
     pointer.x = ease(pointer.x, pointer.tx, 7, dt);
     pointer.y = ease(pointer.y, pointer.ty, 7, dt);
     pointer.force = ease(pointer.force, pointer.inside ? 1 / (1 + (speed / 90) ** 2) : 0, 5, dt);
-    drawHalo();
+    if (dive.p === 0) drawHalo(); // Sinon, la traversée dessine les ondes en plein écran
     moveLogos(dt);
     return true;
   });
@@ -217,10 +237,421 @@ document.addEventListener('DOMContentLoaded', function () {
     if (halo.visible) wake();
   }, { rootMargin: '-5px 0px' }).observe(home); // Une section qui touche juste le bord ne compte pas
 
+  // ========== LA TRAVERSÉE : DE L'ACCUEIL AU PARCOURS ==========
+  // La page reste en place pendant qu'on défile. Une caméra avance : les textes et les logos
+  // passent sur les côtés, et le rond du portrait devient l'ouverture vers le parcours.
+  // Sur téléphone, le portrait n'est plus à l'écran à ce moment-là : on entre dans le « o » de Helio.
+  // Tout dépend de dive.p (0 : accueil, 1 : parcours), donc on peut revenir en arrière.
+  const stage = document.querySelector('.dive');
+  const anchor = document.querySelector('.dive__anchor');
+  const about = document.querySelector('.about');
+  const dev = document.querySelector('.carousel-section--dev');
+  const creative = document.querySelector('.carousel-section--creative');
+  const hold = about.parentElement; // Plus haut que le parcours : il reste en place pendant la transition suivante
+  const sea = document.createElement('canvas');
+  const seaCtx = sea.getContext('2d');
+  sea.className = 'halo';
+  sea.setAttribute('aria-hidden', 'true');
+  home.prepend(sea);
+
+  // L'anneau de LED qui s'allume au bord de l'ouverture
+  const rim = document.createElement('canvas');
+  const rimCtx = rim.getContext('2d');
+  rim.className = 'halo';
+  rim.setAttribute('aria-hidden', 'true');
+  about.prepend(rim);
+  const haze = document.createElement('canvas');
+  const hazeCtx = haze.getContext('2d');
+
+  const clamp = t => Math.min(1, Math.max(0, t));
+  const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  // Au premier plan, avec chacun sa profondeur : ils passent plus ou moins vite
+  const near = [...document.querySelectorAll('.home-content > *')].map((el, i) => ({ el, depth: [1.5, 2, 1.8, 1.55, 1.9, 2.15][i] || 1.7 }));
+  const arms = [...portrait.querySelectorAll('.orbit__arm')].map((el, i) => ({ el, depth: [1.5, 2, 1.25, 1.8, 1.35, 1.95][i] || 1.5 }));
+  // Au fond : ils arrivent l'un après l'autre
+  const far = [...about.querySelectorAll('.about-content > h2, .about-content > p, .timeline-item')].map((el, i) => ({ el, start: 0.47 + i * 0.03, led: el.matches('.timeline-item') }));
+  const lamps = far.filter(item => item.led).map(item => ({ item, dot: item.el.querySelector('.timeline-dot') }));
+  const view = {};
+
+  // Le « o » de Poppins : deux ellipses de même centre, mesurées dans la police (1 = taille du texte)
+  const word = home.querySelector('.home-content h1 span');
+  const O = { x: 0.318, y: 0.279, rx: 0.29, ry: 0.287, holeX: 0.116, holeY: 0.139 };
+
+  // Points d'une ellipse molle
+  function blob(x, y, rx, ry) {
+    const points = [];
+    for (let i = 0; i < 72; i++) {
+      const angle = i / 72 * TAU;
+      const reach = rx * ry / Math.hypot(ry * Math.cos(angle), rx * Math.sin(angle)) * wobble(angle);
+      points.push([x + Math.cos(angle) * reach, y + Math.sin(angle) * reach]);
+    }
+    return points;
+  }
+
+  // Centre d'un élément dans sa section, sans compter les transformations en cours
+  function centreOf(el, root) {
+    let x = el.offsetWidth / 2;
+    let y = el.offsetHeight / 2;
+    for (let node = el; node && node !== root; node = node.offsetParent) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+    }
+    return { x, y };
+  }
+
+  // Place de chaque lettre de « Helio » dans l'accueil, même si le titre est en train de grandir
+  function measureWord() {
+    const title = word.parentElement;
+    const outer = title.getBoundingClientRect();
+    const box = word.getBoundingClientRect();
+    const real = title.offsetWidth / outer.width;
+    const at = centreOf(title, home);
+    const size = parseFloat(getComputedStyle(word).fontSize);
+    const left = at.x - title.offsetWidth / 2 + (box.left - outer.left) * real;
+    const middle = at.y - title.offsetHeight / 2 + (box.top + box.height / 2 - outer.top) * real - view.lead;
+    const base = middle + 0.35 * size; // Poppins monte à 1,05 et descend à 0,35
+    const range = document.createRange();
+    const letters = [...word.textContent].map(function (char, i) {
+      range.setStart(word.firstChild, i);
+      range.setEnd(word.firstChild, i + 1);
+      return { char, x: left + (range.getBoundingClientRect().left - box.left) * real };
+    });
+    const last = letters.pop();
+    view.word = { size, left, base, letters, width: box.width * real, x: last.x + O.x * size, y: base - O.y * size };
+  }
+
+  // Mesure la scène, et dit si la traversée a sa place : sur un téléphone couché, « Helio »
+  // n'est déjà plus à l'écran quand elle commence, donc la page défile normalement
+  function measureStage() {
+    document.documentElement.classList.add('has-dive');
+    view.w = stage.clientWidth;
+    view.h = anchor.offsetHeight; // 100lvh : ne change pas quand la barre du téléphone se replie
+    view.lead = Math.max(0, home.offsetHeight - view.h);
+    view.photo = centreOf(photo, home);
+    view.photo.y -= view.lead;
+    view.letter = view.w < Math.min(700, view.h) || view.photo.y < header.offsetHeight;
+    measureWord();
+    return !view.letter || view.word.y > header.offsetHeight;
+  }
+
+  function measureDive() {
+    if (isPaused()) return;
+    dive.on = !reduced.matches && measureStage();
+    document.documentElement.classList.toggle('has-dive', dive.on);
+    stage.classList.toggle('is-letter', dive.on && view.letter);
+    if (!dive.on) {
+      dive.p = 0;
+      settle();
+      return;
+    }
+    view.length = Math.round(view.h * (view.letter ? 1.35 : 1.15));
+    stage.style.setProperty('--lead', view.lead + 'px');
+    stage.style.setProperty('--end', view.lead + view.length + 'px');
+    stage.style.setProperty('--track', view.lead + view.length + hold.offsetHeight + 'px');
+    view.x = view.w / 2;
+    view.y = (view.h + header.offsetHeight) / 2;
+    view.radius = photo.offsetWidth / 2;
+    view.cover = Math.hypot(view.w, view.h + header.offsetHeight) / 2 * 1.12;
+    portrait.style.transformOrigin = `${photo.offsetLeft + view.radius}px ${photo.offsetTop + view.radius}px`;
+    near.forEach(item => { item.at = centreOf(item.el, home); item.at.y -= view.lead; });
+    far.forEach(item => { item.at = centreOf(item.el, about); });
+    lamps.forEach(function (lamp) {
+      const at = centreOf(lamp.item.el, about);
+      const dot = centreOf(lamp.dot, lamp.item.el);
+      view.column = lamp.dot.offsetHeight > lamp.dot.offsetWidth;
+      lamp.dx = dot.x - lamp.item.el.offsetWidth / 2;
+      lamp.dy = dot.y - lamp.item.el.offsetHeight / 2 - (view.column ? lamp.dot.offsetHeight / 2 : 0); // Debout, la LED est centrée par translateY(-50%)
+      lamp.at = at;
+    });
+
+    const scale = Math.min(window.devicePixelRatio || 1, view.letter ? 2 : 1.5);
+    sea.width = Math.round(view.w * scale);
+    sea.height = Math.round(view.h * scale);
+    sea.style.width = view.w + 'px';
+    sea.style.height = view.h + 'px';
+    sea.style.left = 0;
+    sea.style.top = view.lead + 'px';
+    seaCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    rim.width = Math.round(view.w * scale);
+    rim.height = Math.round(view.h * scale);
+    rimCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    haze.width = Math.ceil(view.w / 4);
+    haze.height = Math.ceil(view.h / 4);
+    rim.style.cssText = `width:${view.w}px;height:${view.h}px;left:0;top:0`;
+    if (!view.ready) dive.p = divePosition();
+    view.ready = true;
+    showDive();
+    setNight();
+    wake();
+  }
+
+  scenes.push(() => dive.on && [stage.offsetTop + view.lead, stage.offsetTop + view.lead + view.length]);
+  const divePosition = () => clamp((window.scrollY - stage.offsetTop - view.lead) / view.length);
+
+  // Vue par la caméra, un élément s'éloigne du centre en grandissant, ou s'en approche en rapetissant
+  function project(item, scale, alpha) {
+    item.el.style.translate = `${((item.at.x - view.x) * (scale - 1)).toFixed(1)}px ${((item.at.y - view.y) * (scale - 1)).toFixed(1)}px`;
+    item.el.style.scale = scale.toFixed(4);
+    item.el.style.opacity = alpha.toFixed(3);
+  }
+
+  // Aux deux bouts, les styles de la traversée disparaissent : la page redevient normale
+  function settle() {
+    const arrived = dive.p === 1;
+    stage.classList.toggle('is-diving', false);
+    stage.classList.toggle('is-through', arrived);
+    [...near, ...arms, ...far].forEach(({ el }) => {
+      el.style.translate = el.style.scale = el.style.opacity = '';
+      el.style.removeProperty('--lit');
+    });
+    portrait.style.translate = portrait.style.scale = portrait.style.opacity = portrait.style.visibility = '';
+    about.style.clipPath = about.style.opacity = '';
+    if (view.ready) [seaCtx, rimCtx].forEach(layer => layer.clearRect(0, 0, view.w, view.h));
+    view.tint = null;
+    if (!arrived) drawHalo();
+  }
+
+  // Ordinateur et tablette : on entre dans le rond du portrait
+  function throughPortrait(p) {
+    // Le rond : il vient au centre, puis grandit jusqu'à dépasser l'écran
+    const come = smooth(p / 0.42);
+    const x = mix(view.photo.x, view.x, come);
+    const y = mix(view.photo.y, view.y, come);
+    const radius = view.radius * Math.pow(view.cover / view.radius, Math.pow(clamp(p / 0.94), 1.7));
+    portrait.style.translate = `${(x - view.photo.x).toFixed(1)}px ${(y - view.photo.y).toFixed(1)}px`;
+    portrait.style.scale = (radius / view.radius).toFixed(4);
+    const open = smooth((p - 0.16) / 0.24); // Le parcours est aussi noir que le portrait : seule la tête s'efface
+    portrait.style.visibility = open === 1 ? 'hidden' : '';
+    if (open < 1) drawPhoto();
+
+    // Les ondes, en plein écran
+    const glow = seaCtx.createRadialGradient(x, y, radius * 0.96, x, y, radius * 1.4);
+    glow.addColorStop(0, `rgba(76,90,112,${0.55 * smooth(p / 0.25)})`);
+    glow.addColorStop(1, 'rgba(121,138,163,0)');
+    seaCtx.fillStyle = glow;
+    seaCtx.fillRect(0, 0, view.w, view.h);
+    const spread = (halo.last - halo.first) * radius / view.radius;
+    drawRings(seaCtx, x, y, radius * 0.97, radius * 0.97 + spread, p);
+
+    near.forEach(item => project(item, 1 / (1 - Math.min(0.8, p * item.depth)), 1 - smooth((p - 0.03) / 0.27)));
+    arms.forEach(function ({ el, depth }) {
+      el.style.scale = (1 / (1 - Math.min(0.8, p * depth))).toFixed(4);
+      el.style.opacity = (1 - smooth((p - 0.16) / 0.24)).toFixed(3);
+    });
+
+    const points = [];
+    for (let i = 0; i < 72; i++) {
+      const angle = i / 72 * TAU;
+      const reach = contour(angle, radius);
+      points.push([x + Math.cos(angle) * reach, y + Math.sin(angle) * reach]);
+    }
+    return { open, points, x, y, rx: radius, ry: radius };
+  }
+
+  // Téléphone : la caméra avance droit dans le « o » de Helio, et le creux de la lettre s'ouvre sur le parcours
+  function throughLetter(p) {
+    const w = view.word;
+    const hole = O.holeX * w.size;
+    const cover = Math.hypot(view.w / 2, Math.max(view.y, view.h - view.y) * O.holeX / O.holeY) * 1.12;
+    const zoom = Math.pow(cover / hole, Math.pow(clamp(p / 0.94), 1.3));
+    const come = smooth(p / 0.5);
+    const x = mix(w.x, view.x, come);
+    const y = mix(w.y, view.y, come);
+
+    // Tout l'accueil grandit autour de la lettre, les blocs les plus proches un peu plus vite
+    const pass = (at, depth) => {
+      const scale = Math.pow(zoom, depth);
+      return { scale, x: x + (at.x - w.x) * scale - at.x, y: y + (at.y - w.y) * scale - at.y };
+    };
+    const place = (el, to, alpha) => {
+      el.style.translate = `${to.x.toFixed(1)}px ${to.y.toFixed(1)}px`;
+      el.style.scale = to.scale.toFixed(4);
+      el.style.opacity = alpha.toFixed(3);
+    };
+    near.forEach(function (item) {
+      const title = item.el === word.parentElement;
+      place(item.el, pass(item.at, title ? 1 : 1 + (item.depth - 1.4) * 0.35), 1 - smooth((p - 0.1) / 0.25));
+    });
+    const faded = 1 - smooth(p / 0.16);
+    place(portrait, pass(view.photo, 1), faded);
+    portrait.style.visibility = faded ? '' : 'hidden';
+
+    drawRings(seaCtx, x, y, O.rx * w.size * zoom, O.rx * w.size * zoom + 60 + view.w * 0.5 * p, p, smooth(p / 0.3));
+
+    // Le mot est redessiné avec ses vraies couleurs : il reste net, même grossi quatre-vingts fois
+    if (!view.tint) view.tint = parseFloat(getComputedStyle(word).backgroundPositionX) / 100 || 0;
+    const tile = 2.5 * w.width; // Le dégradé du titre (voir style.css), répété deux fois
+    const start = w.left - (1.5 * w.width * view.tint) % tile;
+    const ink = seaCtx.createLinearGradient(start, 0, start + 2 * tile, 0);
+    ['#4f5f7a', '#2d3035', '#4f5f7a', '#2d3035', '#4f5f7a'].forEach((color, i) => ink.addColorStop(i / 4, color));
+    seaCtx.save();
+    seaCtx.translate(x, y);
+    seaCtx.scale(zoom, zoom);
+    seaCtx.translate(-w.x, -w.y);
+    seaCtx.fillStyle = ink;
+    if (zoom < 14) {
+      seaCtx.font = `700 ${w.size}px Poppins`;
+      w.letters.forEach(({ char, x }) => seaCtx.fillText(char, x, w.base));
+    }
+    seaCtx.beginPath();
+    [blob(w.x, w.y, O.rx * w.size, O.ry * w.size), blob(w.x, w.y, hole, O.holeY * w.size)]
+      .forEach(points => trace(points, (a, b) => seaCtx.moveTo(a, b), (a, b, c, d) => seaCtx.quadraticCurveTo(a, b, c, d)));
+    seaCtx.fill('evenodd');
+    // La lettre s'éteint à l'approche : il ne reste que l'anneau de lumière
+    seaCtx.globalAlpha = smooth((p - 0.3) / 0.4);
+    seaCtx.fillStyle = '#07080c';
+    seaCtx.fill('evenodd');
+    seaCtx.restore();
+
+    return { open: smooth((p - 0.12) / 0.2), points: blob(x, y, hole * zoom, O.holeY * w.size * zoom), x, y, rx: hole * zoom, ry: O.holeY * w.size * zoom };
+  }
+
+  // La lumière de l'anneau, forte au bord et vite éteinte : le centre reste noir.
+  // Dessinée en petit puis agrandie, elle est douce sans le coût d'un vrai flou.
+  function glowOf({ x, y, rx, ry }, strength, inside, outside) {
+    const w = haze.width;
+    const h = haze.height;
+    hazeCtx.setTransform(1, 0, 0, 1, 0, 0);
+    hazeCtx.globalCompositeOperation = 'source-over';
+    hazeCtx.clearRect(0, 0, w, h);
+    hazeCtx.setTransform(w / view.w, 0, 0, h / view.h * ry / rx, x * w / view.w, y * h / view.h);
+    const from = Math.max(0, rx - inside);
+    const to = rx + outside;
+    const fade = hazeCtx.createRadialGradient(0, 0, from, 0, 0, to);
+    const edge = (rx - from) / (to - from);
+    for (let i = 0; i <= 8; i++) {
+      fade.addColorStop(edge * i / 8, `rgba(255,255,255,${(strength * (i / 8) ** 2.6).toFixed(3)})`);
+      fade.addColorStop(edge + (1 - edge) * i / 8, `rgba(255,255,255,${(strength * (1 - i / 8) ** 2.6).toFixed(3)})`);
+    }
+    hazeCtx.fillStyle = fade;
+    hazeCtx.beginPath();
+    hazeCtx.arc(0, 0, to, 0, TAU);
+    hazeCtx.fill();
+    hazeCtx.setTransform(w / view.w, 0, 0, h / view.h, 0, 0);
+    hazeCtx.globalCompositeOperation = 'source-in';
+    hazeCtx.fillStyle = ledLight(hazeCtx, x, y, rx, ry);
+    hazeCtx.fillRect(0, 0, view.w, view.h);
+  }
+
+  function ledLight(ctx, x, y, rx, ry) {
+    const light = ctx.createLinearGradient(x - rx * 0.7, y - ry * 0.7, x + rx * 0.7, y + ry * 0.7);
+    ['#6fd6ff', '#6aa5ff', '#ab8dff', '#ff93d2'].forEach((color, i) => light.addColorStop(i / 3, color));
+    return light;
+  }
+
+  function drawRim(gate, strength) {
+    rimCtx.clearRect(0, 0, view.w, view.h);
+    if (!strength) return;
+    glowOf(gate, strength * 0.62, Math.min(130, gate.rx * 0.45), Math.min(90, gate.rx * 0.6));
+    rimCtx.drawImage(haze, 0, 0, view.w, view.h);
+    seaCtx.drawImage(haze, 0, 0, view.w, view.h);
+
+    // Le tube lui-même, presque blanc au centre
+    rimCtx.beginPath();
+    trace(gate.points, (x, y) => rimCtx.moveTo(x, y), (a, b, x, y) => rimCtx.quadraticCurveTo(a, b, x, y));
+    rimCtx.closePath();
+    const size = Math.min(1, 0.35 + gate.rx / 160);
+    rimCtx.globalAlpha = strength;
+    rimCtx.strokeStyle = ledLight(rimCtx, gate.x, gate.y, gate.rx, gate.ry);
+    rimCtx.lineWidth = 9 * size;
+    rimCtx.stroke();
+    rimCtx.globalAlpha = 0.85 * strength;
+    rimCtx.strokeStyle = '#fff';
+    rimCtx.lineWidth = 4 * size;
+    rimCtx.stroke();
+    rimCtx.globalAlpha = 1;
+  }
+
+  // Le fil part d'une LED et rejoint la suivante quand elle s'allume. Il suit les blocs, qui bougent encore.
+  function drawWire(p) {
+    const ends = lamps.map(function ({ item, at, dx, dy }) {
+      return [view.x + (at.x + dx - view.x) * item.size, view.y + (at.y - view.y) * item.size + dy * item.size];
+    });
+    rimCtx.lineWidth = 2;
+    rimCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+    rimCtx.beginPath();
+    ends.slice(1).forEach(function ([x, y], i) {
+      const t = smooth((p - 0.72 - i * 0.05) / 0.13);
+      if (!t) return;
+      const [fromX, fromY] = ends[i];
+      rimCtx.moveTo(fromX, fromY);
+      rimCtx.lineTo(mix(fromX, x, t), mix(fromY, y, t));
+    });
+    rimCtx.stroke();
+  }
+
+  // La barre du menu et celle du défilement passent en sombre au-dessus de la section noire
+  function setNight() {
+    const middle = header.offsetHeight / 2;
+    const covers = el => {
+      const box = el.getBoundingClientRect();
+      return box.top <= middle && box.bottom > middle;
+    };
+    const root = document.documentElement;
+    const path = covers(about) && !root.classList.contains('is-dawned') && (!dive.on || dive.p > (view.letter ? 0.74 : 0.82));
+    const projects = root.classList.contains('has-forge') ? root.classList.contains('is-dusk') : covers(dev);
+    const last = creative.getBoundingClientRect(); // À partir d'ici, tout est noir jusqu'en bas
+    root.classList.toggle('is-night', path || projects || last.top <= middle);
+    root.classList.toggle('is-end', last.bottom <= window.innerHeight);
+  }
+  document.addEventListener('nightchange', setNight); // Envoyé par les transitions suivantes
+
+  function showDive() {
+    const p = dive.p;
+    if (p === 0 || p === 1) {
+      settle();
+      return;
+    }
+    stage.classList.add('is-diving', 'has-dived');
+    stage.classList.toggle('is-through', p > 0.6);
+
+    seaCtx.clearRect(0, 0, view.w, view.h);
+    const gate = view.letter ? throughLetter(p) : throughPortrait(p);
+
+    // Le parcours, vu à travers le rond
+    about.style.opacity = gate.open.toFixed(3);
+    about.style.clipPath = p < 0.94 ? `path("${pathOf(gate.points)}")` : '';
+    drawRim(gate, smooth((p - 0.2) / 0.2));
+    far.forEach(function (item, i) {
+      const t = 1 - Math.pow(1 - clamp((p - item.start - (view.letter ? 0.09 : 0)) / 0.38), 3);
+      item.size = 1 / (1 + 1.1 * (1 - t));
+      project(item, item.size, smooth(t * 1.3));
+      if (item.led) item.el.style.setProperty('--lit', smooth((p - 0.66 - i * 0.04) / 0.1).toFixed(3)); // Les LED s'allument l'une après l'autre
+    });
+    drawWire(p);
+  }
+
+  effects.push(function (dt) {
+    if (!dive.on || !view.ready) return false;
+    const target = divePosition();
+    const before = dive.p;
+    dive.p = ease(dive.p, target, scenes.pace([stage.offsetTop + view.lead, stage.offsetTop + view.lead + view.length]), dt);
+    if (Math.abs(target - dive.p) < 0.0006) dive.p = target;
+    // Plus on défile vite, plus le rond tremble, comme de la gelée
+    const rush = Math.min(1, Math.abs(window.scrollY - dive.scroll) / dt / 2600);
+    dive.scroll = window.scrollY;
+    spring(dive, dive.p > 0 && dive.p < 1 ? rush * 0.04 : 0, 90, 6, dt);
+    dive.size = Math.min(0.045, Math.max(-0.045, dive.size));
+    if (dive.p !== before) setNight();
+    if (dive.p === before && (dive.p === 0 || dive.p === 1)) {
+      dive.size = dive.speed = 0;
+      return false;
+    }
+    showDive();
+    return true;
+  });
+
+  window.addEventListener('scroll', wake, { passive: true });
+  reduced.addEventListener('change', measureDive);
+  // Au clavier, entrer dans une section y amène la page
+  home.addEventListener('focusin', function () { if (dive.p > 0.5) window.scrollTo({ top: 0 }); });
+  about.addEventListener('focusin', function () { if (dive.on && dive.p < 0.5) anchor.scrollIntoView(); });
+
   // ========== LA BORDURE DE LA NAVBAR ==========
   // Au repos, un creux marque la section affichée. Au survol, la bordure se gonfle
   // sous le curseur, comme les boutons.
-  const header = document.querySelector('.header');
   const links = [...document.querySelectorAll('.navbar a[href^="#"]:not(.navbar-contact-btn)')];
   const water = document.createElement('div');
   water.className = 'header-water';
@@ -345,6 +776,7 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('scroll', function () {
     if (isPaused()) return;
     setCurrent();
+    setNight();
   }, { passive: true });
 
   // ========== LA MATIÈRE DES BOUTONS ET DES BLOCS ==========
@@ -488,4 +920,9 @@ document.addEventListener('DOMContentLoaded', function () {
     changed.forEach(shape => shape.fit());
   });
   shapes.forEach((shape, el) => sizes.observe(el));
+
+  // La traversée se mesure en dernier, quand tout est en place
+  document.addEventListener('pathresize', measureDive); // Envoyé par path-to-skills.js
+  const diveSizes = new ResizeObserver(measureDive);
+  [home, about, anchor].forEach(el => diveSizes.observe(el));
 });

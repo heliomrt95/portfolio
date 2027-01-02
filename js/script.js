@@ -1,3 +1,8 @@
+// Chaque transition y ajoute une fonction qui donne ses positions de défilement [début, fin]
+window.scenes = [];
+// Vitesse à laquelle une transition rattrape le défilement : plus vive quand la page l'a déjà dépassée
+scenes.pace = ([from, to]) => (window.scrollY > to + 30 || window.scrollY < from - 30 ? 26 : 11);
+
 document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('contact-form');
   const overlay = document.getElementById('form-overlay');
@@ -203,12 +208,58 @@ document.addEventListener('DOMContentLoaded', function () {
     else showMenu();
   });
 
-  // Un lien du menu ferme le menu, puis défile jusqu'à la section
-  navbar.querySelectorAll('a:not(.navbar-contact-btn)').forEach(link => {
+  // ========== LIENS VERS UNE SECTION ==========
+  // Le défilement avance vite dans les sections et ralentit dans les transitions, pour qu'on les voie
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let trip = 0;
+
+  function travelTo(target) {
+    const from = window.scrollY;
+    const limit = document.documentElement.scrollHeight - window.innerHeight;
+    const to = Math.min(limit, Math.max(0, target.getBoundingClientRect().top + from));
+    cancelAnimationFrame(trip);
+    if (reduced.matches || Math.abs(to - from) < 2) {
+      window.scrollTo({ top: to, behavior: 'instant' });
+      return;
+    }
+    const low = Math.min(from, to);
+    const high = Math.max(from, to);
+    const inside = scenes.map(scene => scene()).filter(Boolean)
+      .map(([a, b]) => [Math.max(a, low), Math.min(b, high)]).filter(([a, b]) => b > a);
+    const cuts = [...new Set([low, high, ...inside.flat()])].sort((a, b) => a - b);
+    const steps = cuts.slice(1).map(function (end, i) {
+      const start = cuts[i];
+      const slow = inside.some(([a, b]) => start >= a && end <= b);
+      return { start, size: end - start, time: (end - start) * (slow ? 1.35 : 0.4) };
+    });
+    const total = steps.reduce((sum, step) => sum + step.time, 0);
+    const length = Math.min(4500, Math.max(600, total));
+    const back = to < from;
+    let first = 0;
+
+    trip = requestAnimationFrame(function move(now) {
+      first = first || now;
+      const t = Math.min(1, (now - first) / length);
+      const e = t < 0.15 ? t * t / 0.255 : t > 0.85 ? 1 - (1 - t) * (1 - t) / 0.255 : (t - 0.075) / 0.85;
+      let left = (back ? 1 - e : e) * total;
+      const step = steps.find(item => left <= item.time || (left -= item.time, false)) || steps[steps.length - 1];
+      const y = t === 1 ? to : step.start + step.size * Math.min(1, left / step.time);
+      window.scrollTo({ top: y, behavior: 'instant' });
+      if (t < 1) trip = requestAnimationFrame(move);
+    });
+  }
+
+  // Le visiteur garde la main : le moindre geste arrête le défilement
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name =>
+    window.addEventListener(name, () => cancelAnimationFrame(trip), { passive: true }));
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    const target = link.hash && document.querySelector(link.hash);
+    if (!target) return;
     link.addEventListener('click', function (e) {
       e.preventDefault();
       if (navbar.classList.contains('active')) hideMenu(false);
-      document.querySelector(this.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+      travelTo(target);
     });
   });
 
